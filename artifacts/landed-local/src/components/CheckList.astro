@@ -8,7 +8,7 @@ type Props = HTMLAttributes<"ul"> & {
   items: string[];
   /** Use teal-light checks for dark backgrounds. */
   onDark?: boolean;
-  /** Empty orange boxes for preparation items, not completed results. */
+  /** Interactive, browser-saved preparation items. */
   variant?: "checks" | "preparation";
 };
 const { items, onDark = false, variant = "checks", class: extra, ...rest } = Astro.props;
@@ -18,13 +18,30 @@ const rendered = hasRenderer ? await Promise.all(items.map((item, i) => Astro.sl
 <ul class:list={["checklist", { "checklist--dark": onDark, "checklist--preparation": variant === "preparation" }, extra]} data-reveal {...rest}>
   {items.map((item, i) => (
         <li style={`--i:${i}`}>
+          {variant === "preparation" ? (
+            <label class="checklist__row">
+              <input class="checklist__input" type="checkbox" data-prep-item={item} />
+              <svg class="checklist__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                <rect x="4" y="4" width="16" height="16" />
+                <path d="M4 12.5 L9.5 18 L20 5" pathLength="1" />
+              </svg>
+              {rendered ? <span set:html={rendered[i]} /> : <span>{item}</span>}
+            </label>
+          ) : (
+            <>
           <svg class="checklist__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            {variant === "preparation" ? <rect x="4" y="4" width="16" height="16" /> : <path d="M4 12.5 L9.5 18 L20 5" pathLength="1" />}
+            <path d="M4 12.5 L9.5 18 L20 5" pathLength="1" />
           </svg>
           {rendered ? <span set:html={rendered[i]} /> : <span>{item}</span>}
+            </>
+          )}
         </li>
       ))}
 </ul>
+
+<script>
+  import "../scripts/preparation-checklist";
+</script>
 
 <style>
   .checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--space) * 1.5); }
@@ -37,9 +54,19 @@ const rendered = hasRenderer ? await Promise.all(items.map((item, i) => Astro.sl
   }
   .checklist--dark .checklist__mark path, :global([data-tone="dark"]) .checklist__mark path { stroke: var(--color-teal-light); }
   :global([data-tone="dark"] [data-tone="light"]) .checklist:not(.checklist--dark) .checklist__mark path { stroke: var(--color-teal); }
-  :global(html.motion-ok) .checklist:not(.is-in) .checklist__mark path { stroke-dashoffset: 1; }
-  :global(html.motion-ok) .checklist.is-in .checklist__mark path {
+  :global(html.motion-ok) .checklist:not(.checklist--preparation):not(.is-in) .checklist__mark path { stroke-dashoffset: 1; }
+  :global(html.motion-ok) .checklist:not(.checklist--preparation).is-in .checklist__mark path {
     transition: stroke-dashoffset var(--dur-check) var(--ease-out);
     transition-delay: calc(var(--i, 0) * var(--stagger-check));
+  }
+  .checklist--preparation :global(li) { display: block; }
+  .checklist__row { position: relative; display: grid; grid-template-columns: var(--check-size) minmax(0, 1fr); gap: calc(var(--space) * 1.5); align-items: start; cursor: pointer; }
+  .checklist__input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .checklist__row:has(.checklist__input:focus-visible) { outline: var(--stroke-focus) solid var(--color-teal); outline-offset: var(--space); }
+  .checklist--preparation .checklist__mark path { stroke-dashoffset: 1; }
+  .checklist__input:checked + .checklist__mark rect { visibility: hidden; }
+  .checklist--preparation .checklist__input:checked + .checklist__mark path { stroke-dashoffset: 0; }
+  @media (prefers-reduced-motion: no-preference) {
+    .checklist--preparation .checklist__mark path { transition: stroke-dashoffset var(--dur-check) var(--ease-out); }
   }
 </style>

@@ -95,18 +95,18 @@ assert.deepEqual(
 );
 assert.equal((workOrderHTML[0].match(/class="ticket__check"/g) || []).length, 6, "checked review items");
 assert.ok(!workOrderHTML[0].includes("ticket__stamp"), "review work order has no stamp");
-assert.ok(workOrderHTML[1].includes("ticket__items--plain"), "bring-to-call items are plain");
+assert.ok(workOrderHTML[1].includes("checklist--preparation"), "bring-to-call uses the shared interactive preparation checklist");
 assert.ok(!workOrderHTML[1].includes("ticket__check"), "bring-to-call items have no checkmarks");
 assert.ok(!workOrderHTML[1].includes("ticket__stamp"), "bring-to-call work order has no stamp");
 assert.deepEqual(
-  [...workOrderHTML[1].matchAll(/<span class="ticket__label"[^>]*>([\s\S]*?)<\/span>/g)].map((match) => visible(match[1])),
+  [...workOrderHTML[1].matchAll(/data-prep-item="([^"]*)"/g)].map((match) => decode(match[1])),
   [
-    "About how many calls you get a week",
+    "About how many calls and new leads you get a week",
     "Your average job value",
-    "How new leads come in today",
-    "What happens to calls after hours",
-    "The two or three things that frustrate you most right now",
-    "30 minutes without interruptions",
+    "Who answers the phone now, and what happens after hours",
+    "About how many open estimates or old leads are sitting there",
+    "The software you run on (scheduling, CRM, invoicing)",
+    "The 2–3 things eating your time or costing you jobs right now",
   ],
 );
 const afterCall = preCall.match(/<section\b[^>]*>[\s\S]*?<h2[^>]*>What happens after the call<\/h2>([\s\S]*?)<\/section>/)?.[1];
@@ -169,23 +169,36 @@ assert.match(cta, /href="\/book"[^>]*>[\s\S]*?Book a Consultation/, "ticket acti
 const calendarSection = [...bookMain.matchAll(/<section\b[^>]*>[\s\S]*?<\/section>/g)].map((m) => m[0]).find((section) => section.includes("data-booking-embed"));
 assert.match(calendarSection, /sec--charcoal/);
 assert.match(calendarSection, /sec--blueprint/);
-for (const copy of ["Pick a time that works", "Times show in your time zone. You'll get a confirmation email right away."]) {
+for (const copy of ["Pick a time that works", "30-minute video call. Times show in your time zone."]) {
   assert.ok(visible(calendarSection).includes(copy), `calendar: ${copy}`);
 }
 assert.ok(calendarSection.includes("booking-embed--card"), "calendar uses the bounded light-card variant");
 assert.ok(!/Systems built by our partner developers|Past builds by our partner development team/.test(visible(homeMain)), "proof copy removed");
 for (const copy of [
-  "BOOK A CONSULTATION", "Book a Consultation", "30 minutes · No pressure · Clear numbers",
+  "BOOK A CONSULTATION", "Let’s see if we’re a good fit.", "30 minutes · No pressure · Clear numbers",
   "No. 0001", "Consultation",
-  "How leads come in today, and where they slip through",
-  "A rough dollar number on what that's costing you",
+  "How leads come in, and where jobs and hours slip through",
+  "A dollar number on what it’s costing you",
   "What fixing it looks like, and what it would take",
+  "An honest yes, or “not yet”", "~10 min", "~5 min",
   "30 min", "With George", "Have these handy",
-  "calls a week", "average job value", "how leads come in", "what happens to calls after hours",
+  "About how many calls and new leads you get a week", "Your average job value",
+  "Who answers the phone now, and what happens after hours",
+  "About how many open estimates or old leads are sitting there",
+  "The software you run on (scheduling, CRM, invoicing)",
+  "The 2–3 things eating your time or costing you jobs right now", "Ballpark is fine.",
   "I only take on a few new companies at a time.",
-  "Google Meet or phone. Or call or text George: 614-321-8001",
+  "Questions? Call or text George: 614-321-8001",
+  "Confirm the invite", "Accept the calendar invite and click ‘I know this sender’ so reminders don’t land in spam.",
+  "Watch the short video", "It’s linked in your confirmation email: who we are, what we build and how the call works.",
+  "Join from a computer", "On time, with 30 minutes free. I’ll be sharing my screen.",
 ]) assert.ok(visible(bookMain).toLowerCase().includes(copy.toLowerCase()), copy);
-assert.ok(!/\bFREE\b|\$0|Run a different home-service business/.test(visible(bookMain)), "no free stats or other-trades note");
+assert.ok(!/\bFREE\b|\$0|Run a different home-service business/.test(visible(bookMain)), "no free offer or other-trades note");
+assert.equal((bookMain.match(/type="checkbox"/g) || []).length, 6, "six native preparation checkboxes");
+assert.equal((bookMain.match(/class="ticket__check"/g) || []).length, 0, "booking agenda has no checks");
+assert.equal((bookMain.match(/class="ticket__leader"/g) || []).length, 4, "four dotted agenda leaders");
+assert.ok(bookMain.indexOf("data-cal-fallback") < bookMain.indexOf("Questions?"), "contact follows fallback");
+assert.ok(bookMain.indexOf("Questions?") < bookMain.indexOf('aria-label="After booking"'), "guidance follows contact");
 assert.ok(bookMain.includes("data-booking-embed"), "calendar is on /book");
 const event = "https://cal.com/george-at-landed-local-u6v7fc/missed-jobs-review";
 assert.match(bookMain, /data-cal-link="george-at-landed-local-u6v7fc\/missed-jobs-review"/);
@@ -193,6 +206,16 @@ assert.ok(bookMain.indexOf("data-cal-host") < bookMain.indexOf("data-cal-fallbac
 assert.ok(bookMain.includes(`href="${event}"`), "fallback uses same event");
 assert.ok(visible(bookMain).includes("Open the booking calendar"));
 const styleguide = await read("styleguide/index.html");
+const prepLabels = (html) => [...html.matchAll(/data-prep-item="([^"]*)"/g)].map((match) => decode(match[1]));
+assert.deepEqual(prepLabels(book), prepLabels(preCall), "same six preparation items on both booking surfaces");
+assert.deepEqual(prepLabels(styleguide), [...prepLabels(book), ...prepLabels(book)], "06b and rendered booking example use the live preparation items");
+for (const copy of [
+  "ticks are saved in the browser",
+  "Used on /book. Line items with times instead of checks",
+  "Booking page (/book) content",
+]) assert.ok(visible(styleguide).includes(copy), `styleguide usage: ${copy}`);
+assert.equal((styleguide.match(/aria-label="After booking"/g) || []).length, 2, "16c and rendered booking example show guidance");
+assert.equal((styleguide.match(/ticket__items--agenda/g) || []).length >= 4, true, "09 and rendered booking example show agendas");
 for (const variant of ["draft-sheet", "hero-intro", "cta-band--ticket", "tools--lg", "booking-embed--card", "pencil--lg", "tools-band", "booking-embed--inline", "hero--centered", "Not used on live pages", "Find out what missed calls are costing you."]) {
   assert.ok(styleguide.includes(variant), `styleguide: ${variant}`);
 }
@@ -236,7 +259,7 @@ for await (const path of files(dist)) {
   // Do not scan SVG coordinates, preserved brand paths, scripts, or historical uploads.
   const visibleText = visible(html).replace(/\/get-a-mockup\/?/g, "");
   assert.ok(!/\b(?:997|mockup|founding)\b/i.test(visibleText), `Retired visible copy: ${path.pathname}`);
-  const withoutPhoneDemo = visibleText.replace(/Free estimate tomorrow at 9:00 AM or 2:30 PM\?/g, "");
+  const withoutPhoneDemo = visibleText.replace(/Free estimate tomorrow at 9:00 AM or 2:30 PM\?/g, "").replaceAll("30 minutes free.", "30 minutes available.");
   assert.ok(!/\b(?:free|roofing|hvac|trusted by)\b|ohio[\s\u00a0]+state|\$0|missed-jobs review/i.test(withoutPhoneDemo), `Stale consultation or niche wording: ${path.pathname}`);
 }
 const png = await readFile(new URL("public/og-image.png", root));

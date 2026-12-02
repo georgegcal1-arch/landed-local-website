@@ -16,8 +16,10 @@ interface Props {
    * calendar card for a charcoal Section with the fallback button below it (/book).
    */
   variant?: "panel" | "inline" | "card";
+  /** Contact line and guidance beneath the card's fallback. */
+  afterBooking?: boolean;
 }
-const { variant = "panel" } = Astro.props;
+const { variant = "panel", afterBooking = false } = Astro.props;
 ---
 {variant === "card" ? (
   <div class="booking-embed booking-embed--card" data-booking-embed data-booking-variant="card" data-cal-link={calLink}>
@@ -28,6 +30,20 @@ const { variant = "panel" } = Astro.props;
     <div class="booking-embed__fallback" data-cal-fallback>
       <Button href={calendarUrl.href} target="_blank" rel="noopener noreferrer" variant="secondary" fullWidthMobile>Open the booking calendar</Button>
     </div>
+    {afterBooking && (
+      <>
+        <p class="booking-embed__contact">Questions? <a href={site.contact.phoneHref}>Call</a> or <a href={site.contact.smsHref}>text</a> {site.business.ownerFirst}: <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a></p>
+        <ol class="booking-embed__steps" aria-label="After booking">
+          {site.booking.afterBookingSteps.map((step) => (
+            <li>
+              <span class="booking-embed__step-number" aria-hidden="true">{step.number}</span>
+              <h3>{step.title}</h3>
+              <p>{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </>
+    )}
   </div>
 ) : variant === "inline" ? (
   <div class="booking-embed booking-embed--inline" data-booking-embed data-booking-variant="inline" data-cal-link={calLink} data-tone="light">
@@ -81,4 +97,14 @@ const { variant = "panel" } = Astro.props;
   .booking-embed--card .booking-embed__status { padding: calc(var(--space) * 2); }
   .booking-embed--card .booking-embed__fallback { padding: calc(var(--space) * 4) 0 0; display: flex; justify-content: center; }
   [hidden] { display: none; }
+  .booking-embed__contact { margin: calc(var(--space) * 3) 0 0; text-align: center; font-size: var(--text-small); color: var(--color-offwhite); }
+  .booking-embed__contact a { color: var(--color-teal-light); text-underline-offset: var(--underline-offset); }
+  .booking-embed__steps { list-style: none; margin: calc(var(--space) * 5) 0 0; padding: calc(var(--space) * 3) 0 0; border-top: var(--stroke-hair) solid var(--color-steel); display: grid; gap: calc(var(--space) * 3); }
+  .booking-embed__steps li { min-width: 0; }
+  .booking-embed__steps .booking-embed__step-number { color: var(--color-teal-light); font-family: var(--font-display); font-weight: var(--weight-heavy); font-variant-numeric: tabular-nums; }
+  .booking-embed__steps h3 { margin: var(--space) 0; font-size: var(--text-body); color: var(--color-white); }
+  .booking-embed__steps p { margin: 0; font-size: var(--text-small); color: var(--color-offwhite); }
+  @media (min-width: 768px) {
+    .booking-embed__steps { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
 </style>

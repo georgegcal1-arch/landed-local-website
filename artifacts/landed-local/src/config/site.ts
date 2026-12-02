@@ -14,6 +14,26 @@ const booking = {
   callName: "Consultation",
   /** The same consultation outcomes on the hero ticket and booking surface. */
   callItems: ["How leads come in today, and where they slip through", "A rough dollar number on what that's costing you", "What fixing it looks like, and what it would take"],
+  preparationItems: [
+    "About how many calls and new leads you get a week",
+    "Your average job value",
+    "Who answers the phone now, and what happens after hours",
+    "About how many open estimates or old leads are sitting there",
+    "The software you run on (scheduling, CRM, invoicing)",
+    "The 2–3 things eating your time or costing you jobs right now",
+  ],
+  preparationNote: "Ballpark is fine.",
+  agendaItems: [
+    { label: "How leads come in, and where jobs and hours slip through", value: "~10 min" },
+    { label: "A dollar number on what it’s costing you", value: "~5 min" },
+    { label: "What fixing it looks like, and what it would take", value: "~10 min" },
+    { label: "An honest yes, or “not yet”", value: "~5 min" },
+  ],
+  afterBookingSteps: [
+    { number: "01", title: "Confirm the invite", text: "Accept the calendar invite and click ‘I know this sender’ so reminders don’t land in spam." },
+    { number: "02", title: "Watch the short video", text: "It’s linked in your confirmation email: who we are, what we build and how the call works." },
+    { number: "03", title: "Join from a computer", text: "On time, with 30 minutes free. I’ll be sharing my screen." },
+  ],
   /** Cal.com event used by the future booking embed. */
   calLink: "https://cal.com/george-at-landed-local-u6v7fc/missed-jobs-review",
   /** Local booking page. */

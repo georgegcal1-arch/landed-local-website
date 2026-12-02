@@ -5,6 +5,7 @@ import Eyebrow from "../components/Eyebrow.astro";
 import RulerDivider from "../components/RulerDivider.astro";
 import CornerFrame from "../components/CornerFrame.astro";
 import CheckList from "../components/CheckList.astro";
+import PreparationChecklist from "../components/PreparationChecklist.astro";
 import Card from "../components/Card.astro";
 import PencilMark from "../components/PencilMark.astro";
 import Section from "../components/Section.astro";
@@ -157,7 +158,8 @@ const proofCard = site.caseStudies.cards[0];
   <Section bg="offwhite">
     <Eyebrow>06b CheckList variant="preparation"</Eyebrow>
     <h2 class="sg-h">Things to bring, not completed results</h2>
-    <CheckList variant="preparation" items={["Calls a week", "Average job value", "How leads come in", "What happens to calls after hours"]} />
+    <p class="sg-meta">Used on /book and the pre-call page. Click a row or use Tab and Space; ticks are saved in the browser. Nothing is sent.</p>
+    <PreparationChecklist />
   </Section>
 
   <Section id="cards" bg="paper">
@@ -208,9 +210,10 @@ const proofCard = site.caseStudies.cards[0];
     {grounds.map(({ bg, label }) => (
       <Section id={`tickets-${bg}`} bg={bg} blueprint>
         <Eyebrow>09 JobTicket on {label}</Eyebrow>
+        <p class="sg-meta">Used on /book. Line items with times instead of checks</p>
         <div class="sg-split">
-          <JobTicket number="0001" title={site.booking.callName}
-            items={items.map((label) => ({ label }))}
+          <JobTicket number="0001" title={site.booking.callName} agenda
+            items={site.booking.agendaItems}
             total={{ label: "30 min", value: "With George" }} />
           <JobTicket number="001" title="Find the leaks" plainItems
             items={[{ label: "30-minute consultation. We put a dollar number on what's slipping." }]}
@@ -378,8 +381,10 @@ const proofCard = site.caseStudies.cards[0];
   <Section id="booking-card" bg="charcoal" blueprint>
     <Eyebrow>16c BookingEmbed variant="card"</Eyebrow>
     <h2 class="sg-h">Calendar card on the charcoal blueprint</h2>
-    <p class="sg-meta">Used on /book. Light Cal.com theme with orange, max 1000px, rounded, soft shadow; time-zone picker stays visible. The fallback uses the secondary button for charcoal.</p>
-    <BookingEmbed variant="card" />
+    <h3>Pick a time that works</h3>
+    <p>30-minute video call. Times show in your time zone.</p>
+    <p class="sg-meta">Used on /book. Light calendar card with a visible time-zone picker and secondary fallback; guidance follows the contact line, three columns on desktop and stacked on phones.</p>
+    <BookingEmbed variant="card" afterBooking />
   </Section>
 
   <div id="cta-band">
@@ -397,11 +402,15 @@ const proofCard = site.caseStudies.cards[0];
     <p class="sg-meta">Not used on live pages. Kept so it can come back later.</p>
     <PhoneDemo />
   </Section>
-  <BookSection id="book-section" headingAs="h2" />
+  <div id="book-section">
+    <p class="sg-meta sg-book-note">Booking page (/book) content: shared live preparation, timed agenda, calendar and after-booking guidance.</p>
+    <BookSection id="book-section-example" headingAs="h2" />
+  </div>
 </BaseLayout>
 
 <style>
   .sg-title { margin-top: calc(var(--space) * 2); }
+  .sg-book-note { margin: 0; padding: calc(var(--space) * 3); }
   .sg-lede { margin-top: calc(var(--space) * 2); }
   .sg-h { margin: calc(var(--space) * 1.5) 0 calc(var(--space) * 4); }
   .sg-meta { display: block; font-family: var(--font-body); font-weight: var(--weight-medium); font-size: var(--text-eyebrow); letter-spacing: 0; color: var(--color-steel); }

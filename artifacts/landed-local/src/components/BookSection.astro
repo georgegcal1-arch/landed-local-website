@@ -2,30 +2,29 @@
 import Section from "./Section.astro";
 import Eyebrow from "./Eyebrow.astro";
 import JobTicket from "./JobTicket.astro";
-import CheckList from "./CheckList.astro";
+import PreparationChecklist from "./PreparationChecklist.astro";
 import RulerDivider from "./RulerDivider.astro";
 import BookingEmbed from "./BookingEmbed.astro";
 import { site } from "../config/site";
 
 interface Props { headingAs?: "h1" | "h2"; id?: string }
 const { headingAs: Heading = "h1", id = "book" } = Astro.props;
-const { booking, business, contact } = site;
-const handy = ["Calls a week", "Average job value", "How leads come in", "What happens to calls after hours"];
+const { booking, business } = site;
 ---
 <Section id={id} bg="offwhite" blueprint class="book-section">
   <div class="book-top">
     <div class="book-intro">
       <Eyebrow>BOOK A CONSULTATION</Eyebrow>
-      <Heading class="book-heading">Book a Consultation</Heading>
+      <Heading class="book-heading">Let’s see if we’re a good fit.</Heading>
       <p class="book-sub">30 minutes · No pressure · Clear numbers</p>
       <div class="book-handy">
         <h2 class="book-handy__h">Have these handy</h2>
-        <CheckList items={handy} variant="preparation" />
+        <PreparationChecklist />
       </div>
       <p class="book-capacity">I only take on a few new companies at a time.</p>
     </div>
     <div class="book-ticket" data-reveal>
-      <JobTicket number="0001" title="Consultation" titleAs="h2" items={booking.callItems.map((label) => ({ label }))} total={{ label: "30 min", value: `With ${business.ownerFirst}` }} />
+      <JobTicket number="0001" title="Consultation" titleAs="h2" agenda items={booking.agendaItems} total={{ label: "30 min", value: `With ${business.ownerFirst}` }} />
     </div>
   </div>
 </Section>
@@ -33,10 +32,9 @@ const handy = ["Calls a week", "Average job value", "How leads come in", "What h
 <Section bg="charcoal" blueprint class="book-cal-section">
   <div class="book-cal-head">
     <h2 class="book-cal-heading">Pick a time that works</h2>
-    <p class="book-cal-sub">Times show in your time zone. You'll get a confirmation email right away.</p>
+    <p class="book-cal-sub">30-minute video call. Times show in your time zone.</p>
   </div>
-  <BookingEmbed variant="card" />
-  <p class="book-call">Google Meet or phone. Or <a class="accent" href={contact.phoneHref}>call</a> or <a class="accent" href={contact.smsHref}>text</a> {business.ownerFirst}: <a class="accent" href={contact.phoneHref}>{contact.phoneDisplay}</a></p>
+  <BookingEmbed variant="card" afterBooking />
 </Section>
 
 <style>
@@ -56,5 +54,4 @@ const handy = ["Calls a week", "Average job value", "How leads come in", "What h
   .book-cal-head { display: grid; justify-items: center; gap: calc(var(--space) * 1.5); text-align: center; margin-bottom: calc(var(--space) * 5); }
   .book-cal-heading { margin: 0; font-family: var(--font-display); font-weight: var(--weight-heavy); font-size: var(--cal-heading); line-height: var(--leading-h2); color: var(--color-white); }
   .book-cal-sub { margin: 0; color: var(--color-offwhite); }
-  .book-call { margin: calc(var(--space) * 3) auto 0; text-align: center; font-size: var(--text-small); color: var(--color-offwhite); }
 </style>

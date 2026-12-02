@@ -14,3 +14,9 @@ The booking calendar must retain a visible, changeable time-zone selector when i
 **Why:** The user said prospects book from all over the country.
 
 **How to apply:** Preserve the separate time-zone selector when adjusting the calendar presentation; keep the details panel if the provider cannot retain that choice.
+
+Preparation ticks must remain browser-local; do not submit them or add analytics for them.
+
+**Why:** The user explicitly excluded preparation data submission and analytics from the booking refresh.
+
+**How to apply:** Treat the checklist as a private preparation aid, not lead data or a conversion event.

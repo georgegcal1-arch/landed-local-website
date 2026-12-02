@@ -13,6 +13,8 @@ interface Props {
   items: TicketItem[];
   /** Use plain text lines without checkmarks. */
   plainItems?: boolean;
+  /** Timed agenda: dotted leaders and non-wrapping teal values, without checks. */
+  agenda?: boolean;
   total?: { label?: string; value: string | number; previousValue?: string | number };
   /** Show a stamp; a string is also accepted as its wording. */
   stamp?: boolean | string;
@@ -22,7 +24,7 @@ interface Props {
   stampPlacement?: "inline" | "corner" | "top-right";
   class?: string;
 }
-const { number, title, description, compactResult = false, titleAs: TitleTag = "h3", items, plainItems = false, total, stamp = false, stampText = "APPROVED", stampPlacement = "inline", class: extra } = Astro.props;
+const { number, title, description, compactResult = false, titleAs: TitleTag = "h3", items, plainItems = false, agenda = false, total, stamp = false, stampText = "APPROVED", stampPlacement = "inline", class: extra } = Astro.props;
 const corner = stamp && stampPlacement === "corner";
 const topRight = stamp && stampPlacement === "top-right";
 const resolvedStampText = typeof stamp === "string" ? stamp : stampText;
@@ -38,16 +40,18 @@ const hasValue = (value: string | number | undefined) => value !== undefined && 
   </header>
   <TitleTag class="ticket__title">{title}</TitleTag>
   {description && <p class="ticket__description">{description}</p>}
-  <ul class:list={["ticket__items", { "ticket__items--plain": plainItems }]} data-reveal>
+  <slot name="items">
+  <ul class:list={["ticket__items", { "ticket__items--plain": plainItems || agenda, "ticket__items--agenda": agenda }]} data-reveal>
     {items.map((item, i) => (
       <li class:list={["ticket__item", { "ticket__item--value": hasValue(item.value) }]} style={`--i:${i}`}>
-        {!plainItems && <svg class="ticket__check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5 L9.5 18 L20 5" pathLength="1" /></svg>}
+        {!plainItems && !agenda && <svg class="ticket__check" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12.5 L9.5 18 L20 5" pathLength="1" /></svg>}
         <span class="ticket__label">{item.label}</span>
         {hasValue(item.value) && <span class="ticket__leader" aria-hidden="true"></span>}
         {hasValue(item.value) && <span class="ticket__value stat">{item.value}</span>}
       </li>
     ))}
   </ul>
+  </slot>
   {total && (
     <div class:list={["ticket__total", { "ticket__total--previous": hasValue(total.previousValue) }]}>
       <span>{total.label ?? "Total"}</span>
@@ -72,6 +76,7 @@ const hasValue = (value: string | number | undefined) => value !== undefined && 
   /* Local foreground reset so dark Section selectors never leak onto paper. */
   .ticket :global(:is(h1, h2, h3, p, li, span)) { color: var(--color-charcoal); }
   .ticket .ticket__num { color: var(--color-steel); }
+  .ticket :global(p.preparation-note) { color: var(--color-steel); }
   .ticket :global(.eyebrow), .ticket :global(.eyebrow span) { color: var(--color-orange-burnt); }
   .ticket .ticket__stamp, .ticket .ticket__stamp span { color: var(--color-teal); }
   .ticket__label { overflow-wrap: anywhere; }
@@ -130,4 +135,8 @@ const hasValue = (value: string | number | undefined) => value !== undefined && 
   .ticket--compact-result .ticket__value { font-weight: var(--weight-heavy); }
   .ticket--compact-result .ticket__leader { display: block; }
   .ticket--compact-result .ticket__stamp-row { margin-top: auto; }
+  .ticket__items--agenda .ticket__item--value { display: flex; align-items: baseline; }
+  .ticket__items--agenda .ticket__label { flex: 0 1 auto; }
+  .ticket__items--agenda .ticket__leader { display: block; flex: 1 0 calc(var(--space) * 2); }
+  .ticket .ticket__items--agenda .ticket__value { flex: none; white-space: nowrap; overflow-wrap: normal; text-align: right; color: var(--color-teal); font-size: var(--text-body); font-weight: var(--weight-bold); }
 </style>

@@ -5,6 +5,7 @@ import Eyebrow from "../components/Eyebrow.astro";
 import Card from "../components/Card.astro";
 import CornerFrame from "../components/CornerFrame.astro";
 import CheckList from "../components/CheckList.astro";
+import PreparationChecklist from "../components/PreparationChecklist.astro";
 import JobTicket from "../components/JobTicket.astro";
 import RulerDivider from "../components/RulerDivider.astro";
 import WorkOrderSteps from "../components/WorkOrderSteps.astro";
@@ -27,14 +28,6 @@ const cover = [
   "Whether AI can fix it, and what that would look like",
   "About how many calls you get a week",
   "Your average job value",
-];
-const ready = [
-  "About how many calls you get a week",
-  "Your average job value",
-  "How new leads come in today",
-  "What happens to calls after hours",
-  "The two or three things that frustrate you most right now",
-  "30 minutes without interruptions",
 ];
 const goodFit = [
   "You're already doing real revenue and getting steady leads",
@@ -99,7 +92,9 @@ const pad = (n: number) => String(n + 1).padStart(2, "0");
   <Section bg="offwhite">
     <div class="pc-work-orders">
       <JobTicket number="0001" title="Your Consultation" items={cover.map((label) => ({ label }))} />
-      <JobTicket number="0002" title="Bring to the call" plainItems items={ready.map((label) => ({ label }))} />
+      <JobTicket number="0002" title="Bring to the call" items={[]}>
+        <PreparationChecklist slot="items" />
+      </JobTicket>
     </div>
   </Section>
 
