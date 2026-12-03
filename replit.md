@@ -1,7 +1,7 @@
 # Landed Local website
 
 ## What this project is
-Static Astro site for Landed Local LLC (landedlocal.com), based in Columbus, Ohio. Landed Local finds where home-service companies (starting with roofing and HVAC) lose jobs and time, then builds the AI system that fixes it: AI receptionist, speed-to-lead and lead reactivation, workflow automation, CRM buildout, or custom AI tools.
+Static Astro site for Landed Local LLC (landedlocal.com), based in Columbus, Ohio. Landed Local finds where home-service companies (starting with roofing and HVAC) lose jobs and time, then builds the AI system that fixes it: AI receptionist, speed-to-lead and lead reactivation, Ads That Book Jobs, workflow automation, CRM buildout, or custom AI tools.
 The site has one goal: get owners to book a free 30-minute call, the "Missed-Jobs Review".
 
 ## Current phase (November 2026)

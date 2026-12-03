@@ -9,7 +9,7 @@ const decode = (text) => text.replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '
 const visible = (html) => decode(html.replace(/<(script|style|svg)\b[^>]*>[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
 const meta = (html, name) => html.match(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)"`))?.[1];
 const pages = {
-  "index.html": "AI Receptionist, Lead Follow-Up and Automation for Local Service Businesses | Landed Local",
+  "index.html": "AI Receptionist, Lead Follow-Up, Ads That Book Jobs and Automation for Local Service Businesses | Landed Local",
   "book/index.html": "Book a Consultation | Landed Local",
   "privacy/index.html": "Privacy &amp; Terms | Landed Local",
   "before-our-call/index.html": "Before Our Consultation | Landed Local",
@@ -137,7 +137,7 @@ for (const copy of [
   "More Landed Jobs.", "No New Hires.",
   "We build systems that answer calls, follow up on leads and clear the admin off your plate, so you get your evenings back.",
   "30 minutes · With George · No pitch deck", "What it's costing you",
-  "Five ways we fix the leaks", "Three work orders, start to finish",
+  "Six ways we land you more jobs", "Three work orders, start to finish",
   "Takes the repeat office work off your plate: invoices, estimates, follow-up texts, review requests and reports. Connected to the tools you already use.",
   "Follow-ups and review requests on autopilot",
   "The person you'll work with", "Straight answers",
@@ -206,6 +206,33 @@ assert.ok(bookMain.indexOf("data-cal-host") < bookMain.indexOf("data-cal-fallbac
 assert.ok(bookMain.includes(`href="${event}"`), "fallback uses same event");
 assert.ok(visible(bookMain).includes("Open the booking calendar"));
 const styleguide = await read("styleguide/index.html");
+const serviceNames = ["AI Receptionist", "Speed-to-Lead & Reactivation", "Ads That Book Jobs", "Workflow Automation", "CRM Buildout", "Custom AI Tools"];
+for (const [page, html] of [["home", home], ["styleguide", styleguide]]) {
+  const cards = [...html.matchAll(/<article class="svc__card"[^>]*>[\s\S]*?<\/article>/g)].map((m) => m[0]);
+  const rows = [...html.matchAll(/<details class="svc__row"[^>]*>[\s\S]*?<\/details>/g)].map((m) => m[0]);
+  for (const [presentation, items] of [["cards", cards], ["rows", rows]]) {
+    assert.equal(items.length, 6, `${page}: six service ${presentation}`);
+    items.forEach((item, i) => {
+      assert.ok(visible(item).includes(serviceNames[i]), `${page}: service ${i + 1}`);
+      assert.match(item, new RegExp(`svc__num[^>]*>0${i + 1}</span>`), `${page}: numbering`);
+      assert.equal((item.match(/class="svc__tick"/g) || []).length, 4, `${page}: four teal checks`);
+    });
+    const ads = visible(items[2]);
+    for (const copy of [
+      "FILL THE SLOW MONTHS",
+      "Ads aimed at homeowners in your service area who need the work now. Every lead gets called back within a minute, so the ads turn into booked jobs, not just forms.",
+      "Ads in your service area, aimed at people who need the work now",
+      "Every ad lead called within a minute",
+      "See which ads turned into booked jobs",
+      "Turned up in slow months, down when you're booked out",
+    ]) assert.ok(ads.includes(copy), `${page}: exact ad copy`);
+    assert.ok(!/\b(?:Google|Facebook|Meta|budget|price|pricing)\b|ad spend|\$/i.test(ads), `${page}: platform-neutral ad copy`);
+  }
+  assert.ok(!html.includes("svc__card--wide"), `${page}: no full-width service`);
+  assert.ok(!visible(html).includes("Five ways we fix the leaks"), `${page}: no old heading`);
+}
+assert.ok(visible(styleguide).includes("six cards in three equal-height, two-card rows"));
+assert.ok(visible(styleguide).includes("Custom AI Tools is no longer full width."));
 const prepLabels = (html) => [...html.matchAll(/data-prep-item="([^"]*)"/g)].map((match) => decode(match[1]));
 assert.deepEqual(prepLabels(book), prepLabels(preCall), "same six preparation items on both booking surfaces");
 assert.deepEqual(prepLabels(styleguide), [...prepLabels(book), ...prepLabels(book)], "06b and rendered booking example use the live preparation items");

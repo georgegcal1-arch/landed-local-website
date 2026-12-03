@@ -26,6 +26,7 @@ import CTABand from "../components/CTABand.astro";
 import DraftSheet from "../components/DraftSheet.astro";
 import HeroIntro from "../components/HeroIntro.astro";
 import { site } from "../config/site";
+import { services } from "../config/services";
 import tokens from "../styles/tokens.css?raw";
 
 // Read straight from tokens.css so swatches and labels never drift from the source.
@@ -34,10 +35,6 @@ const grounds: { bg: SectionBg; label: string }[] = [
   { bg: "offwhite", label: "Offwhite" },
   { bg: "paper", label: "Paper" },
   { bg: "charcoal", label: "Charcoal" },
-];
-const services = [
-  { number: "01", outcome: "NEVER MISS ANOTHER CALL", name: "AI Receptionist", description: "Answers every call in a natural voice, day or night, even when two come in at once. It knows your services, hours and service area, asks your questions, and books the appointment on your calendar.", bullets: ["Answers nights, weekends and while you're on a job", "Qualifies the caller and books the job", "Hands urgent or tricky calls to your team", "Every call logged with a short summary"], wide: false },
-  { number: "05", outcome: "FIX WHAT NO SOFTWARE DOES", name: "Custom AI Tools", description: "Problem not on this list? For the one that's specific to your business, we scope a tool with you, build it, and hand it over working.", bullets: ["Quoting tools that price a job in minutes", "A knowledge assistant your crew asks instead of calling you", "Built on your own pricing and process", "Scoped on a consultation"], wide: true },
 ];
 const steps = [
   { number: "001", title: "Find the leaks", text: "30-minute consultation. We put a dollar number on what's slipping.", stamp: "FOUND" },
@@ -83,7 +80,7 @@ const proofCard = site.caseStudies.cards[0];
         <Eyebrow>02 Type scale on {label}</Eyebrow>
         <div class="sg-type">
           <div><span class="sg-meta">h1 Manrope 800 var(--text-h1)</span><p class="sg-h1-sample">More Landed Jobs. No New Hires.</p></div>
-          <div><span class="sg-meta">h2 Manrope 800 var(--text-h2)</span><h2>Five ways we fix the leaks</h2></div>
+          <div><span class="sg-meta">h2 Manrope 800 var(--text-h2)</span><h2>Six ways we land you more jobs</h2></div>
           <div><span class="sg-meta">h3 Manrope 700 var(--text-h3)</span><h3>Never miss another call</h3></div>
           <div><span class="sg-meta">body Inter 400 var(--text-body)</span><p>We find where your business is losing jobs and time, and build the AI system that fixes it.</p></div>
           <div><span class="sg-meta">small Inter 500 var(--text-small)</span><p><small>Based in Columbus, Ohio. Working with local service businesses.</small></p></div>
@@ -350,6 +347,7 @@ const proofCard = site.caseStudies.cards[0];
   <Section id="service-grid" bg="charcoal" blueprint>
     <Eyebrow>13 ServiceGrid</Eyebrow>
     <h2 class="sg-h">Service cards and rows</h2>
+    <p class="sg-meta">Usage: six cards in three equal-height, two-card rows on desktop; one column of tap-to-open rows on phones. Custom AI Tools is no longer full width.</p>
     <ServiceGrid services={services} href={site.booking.bookPath} />
   </Section>
 

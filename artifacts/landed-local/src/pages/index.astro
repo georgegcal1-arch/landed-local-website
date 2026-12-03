@@ -15,6 +15,7 @@ import FAQ from "../components/FAQ.astro";
 import Hero from "../components/Hero.astro";
 import CTABand from "../components/CTABand.astro";
 import { site } from "../config/site";
+import { services } from "../config/services";
 
 const { booking, business, contact } = site;
 const book = booking.bookPath;
@@ -25,13 +26,6 @@ const costs = [
   { problem: "Slow follow-up", cost: "Fewer jobs", sentence: "A new lead waits hours for a callback. By then they've hired someone else.", stat: "21×", statLabel: "more likely to qualify a new lead you reach within 5 minutes instead of 30.", source: "InsideSales.com & MIT study, 2007" },
   { problem: "Manual admin", cost: "Lost evenings", sentence: "Invoices, estimates, data entry and follow-ups pile up until after dinner.", stat: "? hrs", statLabel: "a week on admin. We'll measure yours on the call." },
   { problem: "Scattered systems", cost: "Lost leads", sentence: "Calls, texts and quotes sit in too many apps, so leads slip through the cracks.", stat: "? leads", statLabel: "slipping through each month. We'll count them on the call." },
-];
-const services = [
-  { number: "01", outcome: "NEVER MISS ANOTHER CALL", name: "AI Receptionist", description: "Answers every call in a natural voice, day or night, even when two come in at once. It knows your services, hours and service area, asks your questions, and books the appointment on your calendar.", bullets: ["Answers nights, weekends and while you're on a job", "Qualifies the caller and books the job", "Hands urgent or tricky calls to your team", "Every call logged with a short summary"] },
-  { number: "02", outcome: "TURN MORE LEADS INTO JOBS", name: "Speed-to-Lead & Reactivation", description: "Calls every new form or ad lead within a minute, while they're still deciding who to hire. Then works through the old quotes and past customers already in your system and books the ones ready now.", bullets: ["New leads called within a minute", "Old quotes and past customers called again", "Appointments land right on your calendar", "Built to follow calling and texting consent rules"] },
-  { number: "03", outcome: "GET YOUR EVENINGS BACK", name: "Workflow Automation", description: "Takes the repeat office work off your plate: invoices, estimates, follow-up texts, review requests and reports. Connected to the tools you already use.", bullets: ["Invoices and estimates sent automatically", "Follow-ups and review requests on autopilot", "No more copying info between apps", "Documented and monitored, so nothing breaks quietly"] },
-  { number: "04", outcome: "EVERY LEAD IN ONE PLACE", name: "CRM Buildout", description: "One system where every call, text, form and job lives, set up around how you actually sell. Already paying for one nobody uses? We fix it.", bullets: ["Pipeline built around your sales steps", "One inbox for calls, texts and email", "A dashboard of leads, booked jobs and revenue", "Your team trained on it"] },
-  { number: "05", outcome: "FIX WHAT NO SOFTWARE DOES", name: "Custom AI Tools", description: "Problem not on this list? For the one that's specific to your business, we scope a tool with you, build it, and hand it over working.", bullets: ["Quoting tools that price a job in minutes", "A knowledge assistant your crew asks instead of calling you", "Built on your own pricing and process", "Scoped on a consultation"], wide: true },
 ];
 const steps = [
   { number: "001", title: "Find the leaks", text: "30-minute consultation. We put a dollar number on what's slipping.", stamp: "FOUND" },
@@ -46,7 +40,7 @@ const faqs = [
 ];
 const values = ["A person, not a platform", "Done for you, not DIY", "Measured results, not promises"];
 ---
-<BaseLayout title="AI Receptionist, Lead Follow-Up and Automation for Local Service Businesses">
+<BaseLayout title="AI Receptionist, Lead Follow-Up, Ads That Book Jobs and Automation for Local Service Businesses">
   <!-- 1. Hero: type-only on the paper DraftSheet -->
   <Hero layout="sheet" eyebrow={site.audienceLine} ctaHref={book} ctaLabel={booking.buttonLabel}
     secondaryHref="#costs" secondaryLabel="See where jobs slip away ↓" reassurance={booking.reassurance}>
@@ -76,7 +70,7 @@ const values = ["A person, not a platform", "Done for you, not DIY", "Measured r
   <!-- 3. Services -->
   <Section bg="charcoal" blueprint>
     <Eyebrow>WHAT WE FIX</Eyebrow>
-    <h2 class="home-h2 home-h2--tight">Five ways we fix the leaks</h2>
+    <h2 class="home-h2 home-h2--tight">Six ways we land you more jobs</h2>
     <p class="home-sub">We start with the one costing you the most.</p>
     <ServiceGrid services={services} href={book} />
     <div class="home-actions home-after">

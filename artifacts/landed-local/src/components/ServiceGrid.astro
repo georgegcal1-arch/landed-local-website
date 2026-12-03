@@ -1,13 +1,12 @@
 ---
-export interface Service { number: string; outcome: string; name: string; description: string; bullets: string[]; wide?: boolean }
+export interface Service { number: string; outcome: string; name: string; description: string; bullets: string[] }
 interface Props { services: Service[]; href?: string; class?: string }
 const { services, href, class: extra } = Astro.props;
-const ordered = [...services.filter((s) => !s.wide), ...services.filter((s) => s.wide)];
 ---
 <div class:list={["svc", extra]}>
   <div class="svc__grid">
-    {ordered.map((s) => (
-      <article class:list={["svc__card", { "svc__card--wide": s.wide }]}>
+    {services.map((s) => (
+      <article class="svc__card">
         <span class="svc__num" aria-hidden="true">{s.number}</span>
         <p class="svc__outcome">{s.outcome}</p>
         <h3 class="svc__name">{s.name}</h3>
@@ -19,7 +18,7 @@ const ordered = [...services.filter((s) => !s.wide), ...services.filter((s) => s
     ))}
   </div>
   <div class="svc__rows">
-    {ordered.map((s) => (
+    {services.map((s) => (
       <details class="svc__row">
         <summary class="svc__summary">
           <span class="svc__num svc__num--sm" aria-hidden="true">{s.number}</span>
@@ -99,7 +98,5 @@ const ordered = [...services.filter((s) => !s.wide), ...services.filter((s) => s
     .svc__card { display: grid; align-content: start; gap: calc(var(--space) * 1.5); padding: var(--card-pad); }
     .svc__card .svc__num { margin-bottom: var(--space); }
     .svc__card .svc__bullets { margin-top: var(--space); }
-    .svc__card--wide { grid-column: 1 / -1; }
-    .svc__card--wide .svc__bullets { grid-template-columns: 1fr 1fr; column-gap: calc(var(--space) * 4); }
   }
 </style>
