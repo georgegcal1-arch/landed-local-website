@@ -5,7 +5,9 @@ import { site } from "../../config/site";
 interface Props { hideBooking?: boolean }
 const { hideBooking = false } = Astro.props;
 
-const bookingHref = site.booking.bookPath;
+const bookingHref = Astro.url.pathname.replace(/\/$/, "") === site.booking.bookPath
+  ? "#pick-a-time"
+  : site.booking.bookPath;
 ---
 <header class="hdr">
   <div class="hdr__in container-content">

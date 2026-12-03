@@ -1,0 +1,20 @@
+---
+import Card from "./Card.astro";
+import { preCallSteps } from "../config/pre-call";
+---
+<ol class="pc-cards">
+  {preCallSteps.map((step, i) => (
+    <Card as="li" class="pc-card">
+      <span class="pc-num" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+      <h2 class="pc-card-h">{step.title}</h2>
+      <p>{step.text}</p>
+    </Card>
+  ))}
+</ol>
+<style>
+  .pc-cards { list-style: none; padding: 0; margin: calc(var(--space) * 5) 0 0; display: grid; gap: calc(var(--space) * 2); }
+  @media (min-width: 768px) { .pc-cards { grid-template-columns: repeat(3, 1fr); gap: calc(var(--space) * 3); } }
+  .pc-num { font-family: var(--font-display); font-weight: var(--weight-heavy); font-size: var(--text-h3); color: var(--color-orange-burnt); font-variant-numeric: tabular-nums; }
+  .pc-card-h { font-size: var(--text-h3); line-height: var(--leading-tight); margin: var(--space) 0; }
+  :global(.pc-card) p { margin: 0; }
+</style>

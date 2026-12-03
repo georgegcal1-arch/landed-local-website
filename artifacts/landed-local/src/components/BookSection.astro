@@ -5,11 +5,13 @@ import JobTicket from "./JobTicket.astro";
 import PreparationChecklist from "./PreparationChecklist.astro";
 import RulerDivider from "./RulerDivider.astro";
 import BookingEmbed from "./BookingEmbed.astro";
+import Button from "./Button.astro";
 import { site } from "../config/site";
 
 interface Props { headingAs?: "h1" | "h2"; id?: string }
 const { headingAs: Heading = "h1", id = "book" } = Astro.props;
 const { booking, business } = site;
+const calendarId = id === "book" ? "pick-a-time" : `${id}-pick-a-time`;
 ---
 <Section id={id} bg="offwhite" blueprint class="book-section">
   <div class="book-top">
@@ -17,6 +19,7 @@ const { booking, business } = site;
       <Eyebrow>BOOK A CONSULTATION</Eyebrow>
       <Heading class="book-heading">Let’s see if we’re a good fit.</Heading>
       <p class="book-sub">30 minutes · No pressure · Clear numbers</p>
+      <div class="book-jump"><Button href={`#${calendarId}`}>Pick a time ↓</Button></div>
       <div class="book-handy">
         <h2 class="book-handy__h">Have these handy</h2>
         <PreparationChecklist />
@@ -29,7 +32,7 @@ const { booking, business } = site;
   </div>
 </Section>
 <RulerDivider variant="orange" />
-<Section bg="charcoal" blueprint class="book-cal-section">
+<Section id={calendarId} bg="charcoal" blueprint class="book-cal-section">
   <div class="book-cal-head">
     <h2 class="book-cal-heading">Pick a time that works</h2>
     <p class="book-cal-sub">30-minute video call. Times show in your time zone.</p>
@@ -42,6 +45,7 @@ const { booking, business } = site;
   .book-top { display: grid; gap: calc(var(--space) * 5); align-items: start; }
   .book-heading { margin: calc(var(--space) * 1.5) 0 var(--space); }
   .book-sub { margin: 0; font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--hero-text-lead); color: var(--color-steel); }
+  .book-jump { margin-top: calc(var(--space) * 2); }
   .book-handy { margin-top: calc(var(--space) * 4); padding-top: calc(var(--space) * 3); border-top: var(--stroke-hair) solid var(--color-rule); }
   .book-handy__h { margin: 0 0 calc(var(--space) * 2); font-size: var(--text-h3); }
   .book-capacity { margin: calc(var(--space) * 3) 0 0; font-size: var(--text-small); color: var(--color-steel); }
@@ -50,7 +54,7 @@ const { booking, business } = site;
     .book-top { grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); column-gap: calc(var(--space) * 8); }
     .book-ticket { transform: rotate(var(--hero-ticket-rotate)); margin-top: calc(var(--space) * 2); }
   }
-  :global(.book-cal-section) { padding-top: calc(var(--space) * 6); }
+  :global(.book-cal-section) { padding-top: calc(var(--space) * 6); scroll-margin-top: calc(var(--header-h) + var(--space) * 4); }
   .book-cal-head { display: grid; justify-items: center; gap: calc(var(--space) * 1.5); text-align: center; margin-bottom: calc(var(--space) * 5); }
   .book-cal-heading { margin: 0; font-family: var(--font-display); font-weight: var(--weight-heavy); font-size: var(--cal-heading); line-height: var(--leading-h2); color: var(--color-white); }
   .book-cal-sub { margin: 0; color: var(--color-offwhite); }

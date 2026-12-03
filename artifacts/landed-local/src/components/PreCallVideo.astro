@@ -1,0 +1,50 @@
+---
+import Eyebrow from "./Eyebrow.astro";
+interface Props { videoId: string; chapters: { label: string; start: string }[] }
+const { videoId, chapters } = Astro.props;
+const seconds = (time: string) => time.split(":").reduce((total, part) => total * 60 + Number(part), 0);
+---
+<div class="precall-video" data-precall-video data-video-id={videoId || undefined}>
+  <div class:list={["precall-video__screen", { "precall-video__screen--empty": !videoId }]} data-video-screen>
+    {videoId ? (
+      <button class="precall-video__poster" type="button" aria-label="Play the video: Before our call" data-video-play>
+        <img src={`https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`} data-video-thumbnail alt="" width="1280" height="720" fetchpriority="high" />
+        <span class="precall-video__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5v14l11-7z" /></svg></span>
+      </button>
+    ) : <p>Video coming soon</p>}
+  </div>
+  {videoId && (
+    <>
+      <p class="precall-video__help">Trouble playing it? <a href={`https://www.youtube.com/watch?v=${videoId}`} target="_blank" rel="noopener noreferrer">Watch it on YouTube</a></p>
+      {chapters.length > 0 && (
+        <div class="precall-video__chapters">
+          <Eyebrow>In this video</Eyebrow>
+          <ul>
+            {chapters.map((chapter) => <li><button type="button" data-video-seek={seconds(chapter.start)}><span>{chapter.start}</span>{chapter.label}</button></li>)}
+          </ul>
+        </div>
+      )}
+    </>
+  )}
+</div>
+<script>
+  import "../scripts/precall-video";
+</script>
+<style>
+  .precall-video { max-width: calc(var(--space) * 120); margin: calc(var(--space) * 3) auto 0; }
+  .precall-video__screen { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--color-rule); border-radius: var(--radius-sharp) var(--radius-sharp) var(--radius-sharp) var(--radius-corner); box-shadow: var(--shadow-card); }
+  .precall-video__screen--empty { display: grid; place-items: center; color: var(--color-steel); }
+  .precall-video__poster { position: absolute; inset: 0; width: 100%; height: 100%; padding: 0; border: 0; background: var(--color-rule); cursor: pointer; }
+  .precall-video__poster img { width: 100%; height: 100%; object-fit: cover; }
+  .precall-video__poster:focus-visible { outline: var(--stroke-focus) solid var(--color-teal); outline-offset: calc(var(--focus-offset) * -1); }
+  .precall-video__play { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); display: grid; place-items: center; width: calc(var(--space) * 10); height: calc(var(--space) * 10); border-radius: 50%; background: var(--color-orange); color: var(--color-charcoal); box-shadow: var(--shadow-card); }
+  .precall-video__play svg { width: 50%; fill: currentColor; }
+  .precall-video__screen :global(iframe) { width: 100%; height: 100%; border: 0; position: absolute; inset: 0; }
+  .precall-video__help { margin: calc(var(--space) * 2) 0; color: var(--color-steel); font-size: var(--text-small); }
+  .precall-video .precall-video__help a { color: var(--color-steel); text-underline-offset: var(--underline-offset); }
+  .precall-video__chapters ul { display: grid; gap: var(--space) calc(var(--space) * 2); list-style: none; margin: var(--space) 0 0; padding: 0; }
+  .precall-video__chapters button { display: flex; align-items: baseline; gap: var(--space); min-height: var(--icon-btn); width: 100%; padding: var(--space) 0; background: transparent; border: 0; text-align: left; color: var(--color-charcoal); font: inherit; font-size: var(--text-small); cursor: pointer; }
+  .precall-video__chapters button:hover { text-decoration: underline; }
+  .precall-video__chapters button span { color: var(--color-teal); font-family: var(--font-display); font-weight: var(--weight-heavy); font-variant-numeric: tabular-nums; }
+  @media (min-width: 768px) { .precall-video__chapters ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+</style>

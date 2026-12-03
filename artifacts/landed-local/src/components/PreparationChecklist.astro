@@ -2,10 +2,10 @@
 import CheckList from "./CheckList.astro";
 import { site } from "../config/site";
 ---
-<CheckList variant="preparation" items={site.booking.preparationItems} />
 <p class="preparation-note">{site.booking.preparationNote}</p>
+<CheckList variant="preparation" items={site.booking.preparationItems} />
 
 <style>
-  .preparation-note { margin: calc(var(--space) * 2) 0 0; font-size: var(--text-small); }
+  .preparation-note { margin: 0 0 calc(var(--space) * 2); font-size: var(--text-small); }
   p.preparation-note { color: var(--color-steel); }
 </style>

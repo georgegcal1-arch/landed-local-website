@@ -2,8 +2,8 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Section from "../components/Section.astro";
 import Eyebrow from "../components/Eyebrow.astro";
-import Card from "../components/Card.astro";
-import CornerFrame from "../components/CornerFrame.astro";
+import PreCallVideo from "../components/PreCallVideo.astro";
+import PreCallSteps from "../components/PreCallSteps.astro";
 import CheckList from "../components/CheckList.astro";
 import PreparationChecklist from "../components/PreparationChecklist.astro";
 import JobTicket from "../components/JobTicket.astro";
@@ -11,23 +11,16 @@ import RulerDivider from "../components/RulerDivider.astro";
 import WorkOrderSteps from "../components/WorkOrderSteps.astro";
 import FAQ from "../components/FAQ.astro";
 import { site } from "../config/site";
+import { consultationItems, afterCallSteps } from "../config/pre-call";
 
-const loomEmbedUrl = site.preCall.loomEmbedUrl;
-
-const prep = [
-  { title: "Confirm the invite.", text: "Accept the calendar invite so it's on your calendar, and mark the email as 'I know this sender' so reminders don't go to spam." },
-  loomEmbedUrl
-    ? { title: "Watch the video.", text: "Who we are, what we build and what the call covers." }
-    : { title: "Read this page.", text: "What we'll cover, what to have handy, and whether it's a fit." },
-  { title: "Join from a computer if you can.", text: "I'll share my screen, including a live demo. The Google Meet link is in your invite." },
-];
-const cover = [
-  "Where your leads come from and what happens when the phone rings",
-  "How you follow up on new leads and open estimates",
-  "Where jobs slip through and where your time goes",
-  "Whether AI can fix it, and what that would look like",
-  "About how many calls you get a week",
-  "Your average job value",
+const VIDEO_ID = "qAN-nmc-kUE";
+const VIDEO_CHAPTERS = [
+  { label: "Welcome", start: "0:00" },
+  { label: "Who you'll be working with", start: "0:36" },
+  { label: "Picture this", start: "1:04" },
+  { label: "Sound familiar?", start: "1:53" },
+  { label: "The call and what to bring", start: "3:59" },
+  { label: "What happens next", start: "4:47" },
 ];
 const goodFit = [
   "You're already doing real revenue and getting steady leads",
@@ -37,61 +30,34 @@ const goodFit = [
 const notFit = [
   "You're just getting started and need leads first",
   "You want the cheapest tool available",
-  "You're only curious about AI in general",
-];
-const after = [
-  { number: "01", title: "Proposal", text: "What we'd build, how it fits your business, the timeline and the investment.", stamp: "QUOTED" },
-  { number: "02", title: "Build", text: "Usually a few weeks. We handle setup, testing and training.", stamp: "BUILT" },
-  { number: "03", title: "Launch and support", text: "I stay your point of contact and send you a monthly report on results.", stamp: "LIVE" },
+  "You're not looking to fix anything right now",
 ];
 const faqs = [
-  { q: "Is this a sales call?", a: "No. It's a diagnosis. If AI isn't the right fix yet, I'll tell you." },
+  { q: "Is this a sales call?", a: "No. It's a diagnosis. If we're not the right fix yet, I'll tell you." },
   { q: "Do I need to be technical?", a: "No. If you can text and email, you can use what we build." },
   { q: "What does it cost?", a: "It depends on what you need, since everything is custom. If it's a fit, you'll see the exact investment before you decide anything." },
   { q: "Need to reschedule?", a: "Use the link in your calendar invite, or call or text 614-321-8001." },
 ];
-const pad = (n: number) => String(n + 1).padStart(2, "0");
 ---
 <BaseLayout
   title="Before Our Consultation"
-  description={loomEmbedUrl
-    ? "You're booked for your consultation. Watch the short video, see what we'll cover and what to bring, so our 30 minutes are useful."
-    : "You're booked for your consultation. See what we'll cover, what to have handy and whether it's a fit."}
+  description="You're booked for your consultation. Watch the short video, see what we'll cover and what to bring, so our 30 minutes are useful."
+  ogImageAlt="Landed Local — Land more local jobs. Systems for local service businesses"
   robots="noindex, nofollow"
   hideBookingActions
 >
-  <Section bg="paper" blueprint>
-    <Eyebrow>Before our call</Eyebrow>
-    <h1 class="pc-h1">{loomEmbedUrl ? "You're booked. Watch this before our call." : "You're booked. Here's what to expect."}</h1>
-    <p class="pc-lede">{loomEmbedUrl ? "It's about 6 minutes, and it makes our time together far more useful." : "A few minutes here makes our 30 minutes far more useful."}</p>
-    <ol class="pc-cards">
-      {prep.map((p, i) => (
-        <Card as="li" class="pc-card">
-          <span class="pc-num" aria-hidden="true">{pad(i)}</span>
-          <h2 class="pc-card-h">{p.title}</h2>
-          <p>{p.text}</p>
-        </Card>
-      ))}
-    </ol>
+  <Section bg="paper" blueprint class="pc-intro">
+    <Eyebrow>BEFORE OUR CALL</Eyebrow>
+    <h1 class="pc-h1">You’re booked. Watch this before our call.</h1>
+    <p class="pc-lede">About 5 minutes. It'll make our 30 minutes far more useful.</p>
+    <PreCallVideo videoId={VIDEO_ID} chapters={VIDEO_CHAPTERS} />
+    <PreCallSteps />
   </Section>
   <RulerDivider variant="orange" />
 
-  {loomEmbedUrl && (
-    <>
-      <Section bg="offwhite">
-        <CornerFrame class="pc-frame">
-          <div class="pc-video">
-            <iframe src={loomEmbedUrl} title="Before our call video" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
-          </div>
-        </CornerFrame>
-      </Section>
-      <RulerDivider />
-    </>
-  )}
-
   <Section bg="offwhite">
     <div class="pc-work-orders">
-      <JobTicket number="0001" title="Your Consultation" items={cover.map((label) => ({ label }))} />
+      <JobTicket number="0001" title="Your Consultation" items={consultationItems.map((label) => ({ label }))} />
       <JobTicket number="0002" title="Bring to the call" items={[]}>
         <PreparationChecklist slot="items" />
       </JobTicket>
@@ -117,28 +83,22 @@ const pad = (n: number) => String(n + 1).padStart(2, "0");
 
   <Section bg="offwhite">
     <h2 class="pc-h2">What happens after the call</h2>
-    <WorkOrderSteps steps={after} />
+    <WorkOrderSteps steps={afterCallSteps} />
   </Section>
 
   <Section bg="offwhite">
     <h2 class="pc-h2">Questions</h2>
     <FAQ items={faqs} structuredData={false} />
+    <p class="pc-contact">Questions before then? <a href={site.contact.phoneHref}>Call</a> or <a href={site.contact.smsHref}>text</a> {site.business.ownerFirst}: <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a></p>
   </Section>
 </BaseLayout>
 
 <style>
-  .pc-h1 { margin: calc(var(--space) * 2) 0 0; max-width: var(--prose-max); }
+  :global(.sec.pc-intro) { padding-top: calc(var(--space) * 4); }
+  .pc-h1 { margin: calc(var(--space) * 2) 0 0; max-width: var(--cal-card-max); font-size: var(--text-h2); }
   .pc-lede { margin: calc(var(--space) * 2) 0 0; max-width: var(--prose-max); }
-  .pc-cards { list-style: none; padding: 0; margin: calc(var(--space) * 5) 0 0; display: grid; gap: calc(var(--space) * 2); }
-  @media (min-width: 768px) { .pc-cards { grid-template-columns: repeat(3, 1fr); gap: calc(var(--space) * 3); } }
-  .pc-num { font-family: var(--font-display); font-weight: var(--weight-heavy); font-size: var(--text-h3); color: var(--color-orange-burnt); font-variant-numeric: tabular-nums; }
-  .pc-card-h { font-size: var(--text-h3); line-height: var(--leading-tight); margin: var(--space) 0; }
-  .pc-card p { margin: 0; }
-  .pc-frame { max-width: calc(var(--space) * 110); margin-inline: auto; }
-  .pc-video { position: relative; aspect-ratio: 16 / 9; width: 100%; overflow: hidden; border-radius: var(--radius-sharp) var(--radius-sharp) var(--radius-sharp) var(--radius-corner); }
-  .pc-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .pc-video--empty { display: grid; place-items: center; background: var(--color-paper); border: var(--stroke-hair) solid var(--color-rule); }
-  .pc-video--empty p { margin: 0; font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-h3); color: var(--color-steel); }
+  .pc-contact { margin: calc(var(--space) * 5) 0 0; text-align: center; }
+  .pc-contact a { color: var(--color-teal); text-underline-offset: var(--underline-offset); }
   .pc-h2 { margin: 0 0 calc(var(--space) * 3); }
   .pc-h3 { margin: 0 0 calc(var(--space) * 2); }
   .pc-work-orders { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--space) * 3); align-items: start; }

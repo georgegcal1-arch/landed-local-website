@@ -28,6 +28,20 @@ import HeroIntro from "../components/HeroIntro.astro";
 import { site } from "../config/site";
 import { services } from "../config/services";
 import tokens from "../styles/tokens.css?raw";
+import PreCallVideo from "../components/PreCallVideo.astro";
+import PreCallSteps from "../components/PreCallSteps.astro";
+import { consultationItems, afterCallSteps } from "../config/pre-call";
+
+// Mirror the editable video constants on /before-our-call; static checks compare both examples.
+const VIDEO_ID = "qAN-nmc-kUE";
+const VIDEO_CHAPTERS = [
+  { label: "Welcome", start: "0:00" },
+  { label: "Who you'll be working with", start: "0:36" },
+  { label: "Picture this", start: "1:04" },
+  { label: "Sound familiar?", start: "1:53" },
+  { label: "The call and what to bring", start: "3:59" },
+  { label: "What happens next", start: "4:47" },
+];
 
 // Read straight from tokens.css so swatches and labels never drift from the source.
 const colors = [...tokens.matchAll(/--color-([a-z-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()] as const);
@@ -154,8 +168,8 @@ const proofCard = site.caseStudies.cards[0];
 
   <Section bg="offwhite">
     <Eyebrow>06b CheckList variant="preparation"</Eyebrow>
-    <h2 class="sg-h">Things to bring, not completed results</h2>
     <p class="sg-meta">Used on /book and the pre-call page. Click a row or use Tab and Space; ticks are saved in the browser. Nothing is sent.</p>
+    <h2 class="sg-h">Things to bring, not completed results</h2>
     <PreparationChecklist />
   </Section>
 
@@ -172,10 +186,14 @@ const proofCard = site.caseStudies.cards[0];
         <h2>More Landed Jobs. <PencilMark>No New Hires.</PencilMark></h2>
       </Card>
     </div>
+    <p class="sg-meta">Pre-call preparation: three cards below the video, using the live copy.</p>
+    <PreCallSteps />
   </Section>
 
   <Section id="frames" bg="offwhite">
     <Eyebrow>08 CornerFrame</Eyebrow>
+    <p class="sg-meta">Video block: lazy-loaded YouTube embed; VIDEO_ID and VIDEO_CHAPTERS at the top of the page file.</p>
+    <PreCallVideo videoId={VIDEO_ID} chapters={VIDEO_CHAPTERS} />
     <div class="sg-split">
       <CornerFrame class="sg-frame-img">
         <PhotoPlaceholder alt="Landed Local carpenter-square mark on a dark tile" />
@@ -223,6 +241,10 @@ const proofCard = site.caseStudies.cards[0];
               { label: `${site.business.city}, ${site.business.state}` },
               { label: `Call or text ${site.contact.phoneDisplay}` },
             ]} />
+          <JobTicket number="0001" title="Your Consultation" items={consultationItems.map((label) => ({ label }))} />
+          <JobTicket number="0002" title="Bring to the call" items={[]}>
+            <PreparationChecklist slot="items" />
+          </JobTicket>
         </div>
       </Section>
     ))}
@@ -355,6 +377,8 @@ const proofCard = site.caseStudies.cards[0];
     <Eyebrow>14 WorkOrderSteps</Eyebrow>
     <h2 class="sg-h">Three steps, three tickets</h2>
     <WorkOrderSteps steps={steps} />
+    <p class="sg-meta">Pre-call work orders: proposal, a 2–4 week build, then launch and support.</p>
+    <WorkOrderSteps steps={afterCallSteps} />
   </Section>
   <RulerDivider />
 
@@ -381,7 +405,7 @@ const proofCard = site.caseStudies.cards[0];
     <h2 class="sg-h">Calendar card on the charcoal blueprint</h2>
     <h3>Pick a time that works</h3>
     <p>30-minute video call. Times show in your time zone.</p>
-    <p class="sg-meta">Used on /book. Light calendar card with a visible time-zone picker and secondary fallback; guidance follows the contact line, three columns on desktop and stacked on phones.</p>
+    <p class="sg-meta">Used on /book. Light calendar card with a visible time-zone picker and secondary fallback; guidance follows the contact line, three columns on desktop and stacked on phones. Larger outlined numbers match the Home service cards. A new booking in the /book embed sends the visitor to /before-our-call; these styleguide calendars do not redirect.</p>
     <BookingEmbed variant="card" afterBooking />
   </Section>
 
@@ -401,7 +425,7 @@ const proofCard = site.caseStudies.cards[0];
     <PhoneDemo />
   </Section>
   <div id="book-section">
-    <p class="sg-meta sg-book-note">Booking page (/book) content: shared live preparation, timed agenda, calendar and after-booking guidance.</p>
+    <p class="sg-meta sg-book-note">Booking page (/book) content: shared live preparation, timed agenda, calendar and after-booking guidance. “Pick a time ↓” jumps to the calendar with a sticky-header offset, smoothly unless reduced motion is enabled. The header button does the same on /book only; elsewhere it opens /book. “Ballpark is fine.” sits above the preparation items.</p>
     <BookSection id="book-section-example" headingAs="h2" />
   </div>
 </BaseLayout>

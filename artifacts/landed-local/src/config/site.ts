@@ -31,7 +31,7 @@ const booking = {
   ],
   afterBookingSteps: [
     { number: "01", title: "Confirm the invite", text: "Accept the calendar invite and click ‘I know this sender’ so reminders don’t land in spam." },
-    { number: "02", title: "Watch the short video", text: "It’s linked in your confirmation email: who we are, what we build and how the call works." },
+    { number: "02", title: "Watch the short video", text: "It opens right after you book, and it's in your confirmation email: who we are, what we build and how the call works." },
     { number: "03", title: "Join from a computer", text: "On time, with 30 minutes free. I’ll be sharing my screen." },
   ],
   /** Cal.com event used by the future booking embed. */
@@ -125,8 +125,6 @@ export const site = {
   /** Hidden preparation page for people who have already booked. */
   preCall: {
     path: "/before-our-call",
-    // paste the Loom embed link here once the video is filmed
-    loomEmbedUrl: "" as string,
   },
   /** Tool compatibility shown on the future agency site. */
   tools: {

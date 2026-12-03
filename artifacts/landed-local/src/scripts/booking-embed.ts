@@ -108,7 +108,12 @@ document.querySelectorAll<HTMLElement>("[data-booking-embed]").forEach((panel, i
       const api = cal.ns[namespace];
       api("on", { action: "linkReady", callback: ready });
       api("on", { action: "linkFailed", callback: failed });
-      registerBookingSuccess(api, site.preCall.path, (path) => window.location.assign(path));
+      if (window.location.pathname.replace(/\/$/, "") === site.booking.bookPath) {
+        registerBookingSuccess(api, site.preCall.path, (path) => {
+          // Use this page's origin, not the Cal iframe or a booking payload URL.
+          if (window.top) window.top.location.href = new URL(path, window.location.href).href;
+        }, namespace);
+      }
       api("inline", {
         elementOrSelector: host,
         calLink,
@@ -128,7 +133,10 @@ document.querySelectorAll<HTMLElement>("[data-booking-embed]").forEach((panel, i
   }
 
   // Avoid downloading a third-party calendar until its panel is near the viewport.
-  if ("IntersectionObserver" in window) {
+  if (window.location.pathname.replace(/\/$/, "") === site.booking.bookPath) {
+    // Attach success listeners as soon as /book loads, before the inline instruction.
+    void start();
+  } else if ("IntersectionObserver" in window) {
     const margin = getComputedStyle(panel).getPropertyValue("--section-y").trim();
     const observer = new IntersectionObserver((entries) => {
       if (!entries.some((entry) => entry.isIntersecting)) return;

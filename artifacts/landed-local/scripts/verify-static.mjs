@@ -59,18 +59,30 @@ assert.ok(preCall.includes('class="hdr__phone'));
 assert.ok(preCall.includes("<footer"));
 assert.equal((preCall.match(/<details\b/g) || []).length, 4);
 const preCallVisible = visible(preCall);
-assert.ok(preCallVisible.includes("You're booked. Here's what to expect."));
-assert.ok(preCallVisible.includes("A few minutes here makes our 30 minutes far more useful."));
-assert.ok(preCallVisible.includes("Join from a computer if you can."));
-assert.ok(preCallVisible.includes("I'll share my screen, including a live demo. The Google Meet link is in your invite."));
+assert.ok(preCallVisible.includes("You’re booked. Watch this before our call."));
+assert.ok(preCallVisible.includes("About 5 minutes. It'll make our 30 minutes far more useful."));
+assert.ok(preCallVisible.includes("BEFORE OUR CALL"));
+assert.ok(preCallVisible.includes("Join from a computer."));
+assert.ok(preCallVisible.includes("I'll be sharing my screen. The Google Meet link is in your invite."));
+assert.ok(!/\bAI\b|live demo|computer if you can/i.test(preCallVisible), "no retired pre-call copy; preserved technical FAQ is unchanged");
+for (const key of ["description", "og:title", "twitter:title", "og:description", "twitter:description", "og:image:alt", "twitter:image:alt"]) {
+  assert.ok(!/\bAI\b/i.test(meta(preCall, key)), `${key} is scoped to pre-call without AI`);
+}
+assert.ok(preCall.includes('data-video-id="qAN-nmc-kUE"'), "video ID appears in the player");
+assert.ok(preCall.includes("https://i.ytimg.com/vi/qAN-nmc-kUE/maxresdefault.jpg"));
+assert.match(preCall, /aria-label="Play the video: Before our call"/);
+assert.match(preCall, /href="https:\/\/www.youtube.com\/watch\?v=qAN-nmc-kUE" target="_blank" rel="noopener noreferrer"/);
+assert.ok(preCall.indexOf("data-precall-video") < preCall.indexOf('class="pc-cards"'), "video precedes cards");
+assert.deepEqual([...preCall.matchAll(/data-video-seek="(\d+)"/g)].map((m) => Number(m[1])), [0, 36, 64, 113, 239, 287]);
 assert.ok(!preCallVisible.includes("Video coming soon"));
 assert.ok(!preCall.includes("<iframe"));
 const prepCards = preCall.match(/<ol\b[^>]*\bclass="pc-cards"[^>]*>([\s\S]*?)<\/ol>/)?.[1];
 assert.ok(prepCards, "pre-call preparation cards");
 const prepCardText = [...prepCards.matchAll(/<li\b[\s\S]*?<\/li>/g)].map((match) => visible(match[0]));
 assert.ok(prepCardText[0]?.includes("Accept the calendar invite so it's on your calendar, and mark the email as 'I know this sender' so reminders don't go to spam."));
-assert.ok(prepCardText[1]?.includes("Read this page."));
-assert.ok(prepCardText[1]?.includes("What we'll cover, what to have handy, and whether it's a fit."));
+assert.ok(prepCardText[1]?.includes("Watch the video."));
+assert.ok(prepCardText[1]?.includes("About 5 minutes: who we are, what we build and how the call works."));
+assert.equal(prepCardText.length, 3);
 const workOrdersStart = preCall.indexOf('class="pc-work-orders"');
 const workOrdersEnd = preCall.indexOf("</section>", workOrdersStart);
 assert.ok(workOrdersStart >= 0 && workOrdersEnd > workOrdersStart, "pre-call work orders");
@@ -88,12 +100,10 @@ assert.deepEqual(
     "Where your leads come from and what happens when the phone rings",
     "How you follow up on new leads and open estimates",
     "Where jobs slip through and where your time goes",
-    "Whether AI can fix it, and what that would look like",
-    "About how many calls you get a week",
-    "Your average job value",
+    "Whether it's something we can fix, and what that would look like",
   ],
 );
-assert.equal((workOrderHTML[0].match(/class="ticket__check"/g) || []).length, 6, "checked review items");
+assert.equal((workOrderHTML[0].match(/class="ticket__check"/g) || []).length, 4, "exactly four checked review items");
 assert.ok(!workOrderHTML[0].includes("ticket__stamp"), "review work order has no stamp");
 assert.ok(workOrderHTML[1].includes("checklist--preparation"), "bring-to-call uses the shared interactive preparation checklist");
 assert.ok(!workOrderHTML[1].includes("ticket__check"), "bring-to-call items have no checkmarks");
@@ -113,7 +123,7 @@ const afterCall = preCall.match(/<section\b[^>]*>[\s\S]*?<h2[^>]*>What happens a
 assert.ok(afterCall?.includes('class="wos__list"'), "post-call work order steps");
 for (const copy of [
   "No. 01 Proposal What we'd build, how it fits your business, the timeline and the investment. QUOTED",
-  "No. 02 Build Usually a few weeks. We handle setup, testing and training. BUILT",
+  "No. 02 Build Usually 2–4 weeks. We handle setup, testing and training. BUILT",
   "No. 03 Launch and support I stay your point of contact and send you a monthly report on results. LIVE",
 ]) assert.ok(visible(afterCall).includes(copy), copy);
 assert.equal(meta(await read("styleguide/index.html"), "robots"), "noindex");
@@ -190,7 +200,7 @@ for (const copy of [
   "I only take on a few new companies at a time.",
   "Questions? Call or text George: 614-321-8001",
   "Confirm the invite", "Accept the calendar invite and click ‘I know this sender’ so reminders don’t land in spam.",
-  "Watch the short video", "It’s linked in your confirmation email: who we are, what we build and how the call works.",
+  "Watch the short video", "It opens right after you book, and it's in your confirmation email: who we are, what we build and how the call works.",
   "Join from a computer", "On time, with 30 minutes free. I’ll be sharing my screen.",
 ]) assert.ok(visible(bookMain).toLowerCase().includes(copy.toLowerCase()), copy);
 assert.ok(!/\bFREE\b|\$0|Run a different home-service business/.test(visible(bookMain)), "no free offer or other-trades note");
@@ -235,7 +245,36 @@ assert.ok(visible(styleguide).includes("six cards in three equal-height, two-car
 assert.ok(visible(styleguide).includes("Custom AI Tools is no longer full width."));
 const prepLabels = (html) => [...html.matchAll(/data-prep-item="([^"]*)"/g)].map((match) => decode(match[1]));
 assert.deepEqual(prepLabels(book), prepLabels(preCall), "same six preparation items on both booking surfaces");
-assert.deepEqual(prepLabels(styleguide), [...prepLabels(book), ...prepLabels(book)], "06b and rendered booking example use the live preparation items");
+assert.deepEqual(prepLabels(styleguide), Array(5).fill(prepLabels(book)).flat(), "06b, three ticket grounds, and rendered booking example use live preparation");
+for (const html of [book, preCall, styleguide]) {
+  for (const preparation of html.matchAll(/<p class="preparation-note"[\s\S]*?<\/ul>/g)) {
+    assert.ok(preparation[0].indexOf("Ballpark is fine.") < preparation[0].indexOf("data-prep-item"), "note precedes interactive rows");
+  }
+}
+for (const title of ["Have these handy", "Bring to the call"]) {
+  assert.match(title === "Have these handy" ? book : preCall, new RegExp(`${title}</h[23]>\\s*<p class="preparation-note"`), "note is directly under preparation heading");
+}
+assert.match(book, /<a\b[^>]*href="#pick-a-time"[^>]*class="[^"]*hdr__booking/);
+assert.match(bookMain, /<section\b[^>]*id="pick-a-time"/);
+assert.ok(visible(bookMain).includes("Pick a time ↓"));
+assert.match(home, /<a\b[^>]*href="\/book"[^>]*class="[^"]*hdr__booking/);
+assert.match(privacy, /<a\b[^>]*href="\/book"[^>]*class="[^"]*hdr__booking/);
+const videoMarkup = (html) => html.match(/<div class="precall-video"[\s\S]*?<\/ul>\s*<\/div>\s*<\/div>/)?.[0];
+assert.equal(videoMarkup(styleguide), videoMarkup(preCall), "styleguide video and all six chapters match live page");
+assert.ok(visible(styleguide).includes("Video block: lazy-loaded YouTube embed; VIDEO_ID and VIDEO_CHAPTERS at the top of the page file."));
+const videoScript = await readFile(new URL("src/scripts/precall-video.ts", root), "utf8");
+assert.ok(videoScript.includes("hqdefault.jpg") && videoScript.includes('addEventListener("error",'), "thumbnail error fallback (behavior covered by verify:precall-video)");
+assert.ok(videoScript.includes("youtube-nocookie.com/embed/") && videoScript.includes("autoplay=1&start=${seconds}"));
+assert.ok(videoScript.includes("player.seekTo(pendingSeconds, true)") && videoScript.includes("player.seekTo(seconds, true)"), "seek before and after readiness");
+const shellScript = await readFile(new URL("src/scripts/shell.ts", root), "utf8");
+assert.ok(shellScript.includes('(prefers-reduced-motion: reduce)') && shellScript.includes('"instant" : "smooth"'));
+assert.ok(preCallVisible.includes("You're not looking to fix anything right now"));
+assert.ok(preCallVisible.includes("No. It's a diagnosis. If we're not the right fix yet, I'll tell you."));
+assert.ok(preCallVisible.includes("Questions before then? Call or text George: 614-321-8001"));
+assert.match(preCall, /href="sms:\+16143218001"/);
+assert.match(preCall, /href="tel:\+16143218001"/);
+assert.ok(preCall.indexOf("Questions before then?") < preCall.indexOf("<footer"));
+assert.match(bookMain, /href="https:\/\/cal.com\/george-at-landed-local-u6v7fc\/missed-jobs-review"[^>]*target="_blank" rel="noopener noreferrer"/);
 for (const copy of [
   "ticks are saved in the browser",
   "Used on /book. Line items with times instead of checks",
