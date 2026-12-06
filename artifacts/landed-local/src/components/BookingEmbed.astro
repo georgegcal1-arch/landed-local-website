@@ -87,7 +87,8 @@ const { variant = "panel", afterBooking = false } = Astro.props;
   .booking-embed--inline .booking-embed__status { padding: calc(var(--space) * 2) 0; }
   .booking-embed--inline .booking-embed__fallback { padding: calc(var(--space) * 3) 0 0; display: flex; justify-content: center; }
   /* Card: light calendar card on charcoal; fallback sits under it in the dark context. */
-  .booking-embed--card { width: 100%; max-width: var(--cal-card-max); margin-inline: auto; background: transparent; border: 0; box-shadow: none; border-radius: 0; }
+  .booking-embed--card { width: 100%; margin-inline: auto; background: transparent; border: 0; box-shadow: none; border-radius: 0; }
+  .booking-embed--card > :not(.booking-embed__contact) { max-width: var(--cal-card-max); margin-inline: auto; }
   .booking-embed--card .booking-embed__card {
     background: var(--color-paper); color: var(--color-charcoal); padding: var(--cal-card-pad);
     border-radius: var(--cal-card-radius); box-shadow: var(--cal-card-shadow); overflow: visible;
@@ -97,7 +98,7 @@ const { variant = "panel", afterBooking = false } = Astro.props;
   .booking-embed--card .booking-embed__status { padding: calc(var(--space) * 2); }
   .booking-embed--card .booking-embed__fallback { padding: calc(var(--space) * 4) 0 0; display: flex; justify-content: center; }
   [hidden] { display: none; }
-  .booking-embed__contact { margin: calc(var(--space) * 3) 0 0; text-align: center; font-size: var(--text-small); color: var(--color-offwhite); }
+  .booking-embed__contact { max-width: none; margin: calc(var(--space) * 3) 0 0; text-align: center; font-size: var(--text-small); color: var(--color-offwhite); }
   .booking-embed__contact a { color: var(--color-teal-light); text-underline-offset: var(--underline-offset); }
   .booking-embed__steps { list-style: none; margin: calc(var(--space) * 5) 0 0; padding: calc(var(--space) * 3) 0 0; border-top: var(--stroke-hair) solid var(--color-steel); display: grid; gap: calc(var(--space) * 3); }
   .booking-embed__steps li { min-width: 0; }

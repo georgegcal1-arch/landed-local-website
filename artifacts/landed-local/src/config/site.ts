@@ -50,10 +50,10 @@ export const site = {
     /** Canonical domain without a trailing slash. */
     url: "https://www.landedlocal.com",
     /** Default search and social description for pages without their own. */
-    defaultDescription: "Landed Local finds where local service businesses lose jobs and time, then builds the AI systems that fix it. Book a 30-minute consultation with George.",
+    defaultDescription: "Landed Local finds where local service businesses lose jobs and time, then builds the systems that fix it. Book a 30-minute consultation with George.",
     /** Default social share image under public. */
-    ogImage: "/og-image.png",
-    ogImageAlt: "Landed Local — Land more local jobs. AI systems for local service businesses",
+    ogImage: "/og-landed-local.png",
+    ogImageAlt: "Landed Local — Land more local jobs. Systems for local service businesses",
   },
   /** Existing brand assets; keep the original files and aliases. */
   brand: {
@@ -154,7 +154,7 @@ export const site = {
     note: "Past builds by our partner development team for other home-service companies. The same team builds yours. Results vary by business.",
     stamp: "COMPLETED",
     cards: [
-      { number: "0417", trade: "Service company", system: "AI receptionist + speed-to-lead", label: "Calls answered", value: "40% → 95%" },
+      { number: "0417", trade: "Service company", system: "Virtual receptionist + speed-to-lead", label: "Calls answered", value: "40% → 95%" },
       { number: "0418", trade: "Electrical contractor", system: "Custom bid analyzer", label: "Bid review", value: "2 days → 4 min" },
       { number: "0419", trade: "Plumbing company", system: "Internal knowledge assistant", label: "New-tech onboarding", value: "1 month → 1 week" },
     ],

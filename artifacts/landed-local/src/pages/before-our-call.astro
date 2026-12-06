@@ -23,9 +23,9 @@ const VIDEO_CHAPTERS = [
   { label: "What happens next", start: "4:47" },
 ];
 const goodFit = [
-  "You're already doing real revenue and getting steady leads",
-  "Calls, follow-up or admin are costing you jobs or hours",
-  "You'd invest in fixing a problem worth five or six figures a year",
+  "You're doing real revenue with steady leads",
+  "Calls, follow-up or admin cost you jobs or hours",
+  "You'd invest to fix a five- or six-figure problem",
 ];
 const notFit = [
   "You're just getting started and need leads first",
@@ -42,7 +42,8 @@ const faqs = [
 <BaseLayout
   title="Before Our Consultation"
   description="You're booked for your consultation. Watch the short video, see what we'll cover and what to bring, so our 30 minutes are useful."
-  ogImageAlt="Landed Local — Land more local jobs. Systems for local service businesses"
+  ogImage="/og-before-our-call.png"
+  ogImageAlt="Before our call: a 5-minute video from Landed Local"
   robots="noindex, nofollow"
   hideBookingActions
 >
@@ -57,7 +58,7 @@ const faqs = [
 
   <Section bg="offwhite">
     <div class="pc-work-orders">
-      <JobTicket number="0001" title="Your Consultation" items={consultationItems.map((label) => ({ label }))} />
+      <JobTicket class="ticket--consultation" number="0001" title="Your Consultation" items={consultationItems.map((label) => ({ label }))} total={{ label: "30 min", value: `With ${site.business.ownerFirst}` }} />
       <JobTicket number="0002" title="Bring to the call" items={[]}>
         <PreparationChecklist slot="items" />
       </JobTicket>
@@ -88,7 +89,7 @@ const faqs = [
 
   <Section bg="offwhite">
     <h2 class="pc-h2">Questions</h2>
-    <FAQ items={faqs} structuredData={false} />
+    <FAQ class="pc-faq" items={faqs} structuredData={false} />
     <p class="pc-contact">Questions before then? <a href={site.contact.phoneHref}>Call</a> or <a href={site.contact.smsHref}>text</a> {site.business.ownerFirst}: <a href={site.contact.phoneHref}>{site.contact.phoneDisplay}</a></p>
   </Section>
 </BaseLayout>
@@ -102,8 +103,9 @@ const faqs = [
   .pc-h2 { margin: 0 0 calc(var(--space) * 3); }
   .pc-h3 { margin: 0 0 calc(var(--space) * 2); }
   .pc-work-orders { display: grid; grid-template-columns: minmax(0, 1fr); gap: calc(var(--space) * 3); align-items: start; }
-  @media (min-width: 768px) { .pc-work-orders { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .pc-split { display: grid; gap: calc(var(--space) * 5); align-items: start; }
+  @media (min-width: 768px) { .pc-work-orders { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; } }
+  :global(.pc-faq.faq) { max-width: none; }
+  .pc-split { display: grid; gap: calc(var(--space) * 5); align-items: stretch; }
   @media (min-width: 768px) { .pc-split { grid-template-columns: 1fr 1fr; } }
   .pc-dashes { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--space) * 1.5); }
   .pc-dashes li { display: grid; grid-template-columns: var(--check-size) 1fr; gap: calc(var(--space) * 1.5); align-items: start; }

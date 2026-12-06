@@ -1,6 +1,6 @@
 // Run after `pnpm --filter @workspace/landed-local run build`.
 import assert from "node:assert/strict";
-import { readFile, readdir } from "node:fs/promises";
+import { readFile, readdir, access } from "node:fs/promises";
 
 const root = new URL("../", import.meta.url);
 const dist = new URL("dist/", root);
@@ -9,7 +9,7 @@ const decode = (text) => text.replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '
 const visible = (html) => decode(html.replace(/<(script|style|svg)\b[^>]*>[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
 const meta = (html, name) => html.match(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)"`))?.[1];
 const pages = {
-  "index.html": "AI Receptionist, Lead Follow-Up, Ads That Book Jobs and Automation for Local Service Businesses | Landed Local",
+  "index.html": "Landed Local | More Booked Jobs for Local Service Businesses",
   "book/index.html": "Book a Consultation | Landed Local",
   "privacy/index.html": "Privacy &amp; Terms | Landed Local",
   "before-our-call/index.html": "Before Our Consultation | Landed Local",
@@ -25,9 +25,13 @@ for (const [file, title] of Object.entries(pages)) {
 }
 const home = await read("index.html");
 const book = await read("book/index.html");
+const bookStyles = book + (await Promise.all(
+  [...book.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)]
+    .map(match => read(match[1].replace(/^\//, ""))),
+)).join("\n");
 const preCall = await read("before-our-call/index.html");
 const privacy = await read("privacy/index.html");
-const homeDescription = "Landed Local finds where local service businesses lose jobs and time, then builds the AI systems that fix it. Book a 30-minute consultation with George.";
+const homeDescription = "Landed Local finds where local service businesses lose jobs and time, then builds the systems that fix it. Book a 30-minute consultation with George.";
 const bookDescription = "Book a 30-minute consultation with George to find where jobs slip through, what that costs, and what to fix first.";
 for (const [html, title, description] of [
   [home, pages["index.html"], homeDescription],
@@ -38,7 +42,7 @@ for (const [html, title, description] of [
   assert.equal(meta(html, "twitter:title"), title);
   assert.equal(meta(html, "og:description"), description);
   assert.equal(meta(html, "twitter:description"), description);
-  const imageAlt = "Landed Local — Land more local jobs. AI systems for local service businesses";
+  const imageAlt = "Landed Local — Land more local jobs. Systems for local service businesses";
   assert.equal(meta(html, "og:image:alt"), imageAlt);
   assert.equal(meta(html, "twitter:image:alt"), imageAlt);
 }
@@ -87,12 +91,14 @@ const workOrdersStart = preCall.indexOf('class="pc-work-orders"');
 const workOrdersEnd = preCall.indexOf("</section>", workOrdersStart);
 assert.ok(workOrdersStart >= 0 && workOrdersEnd > workOrdersStart, "pre-call work orders");
 assert.ok(/\.pc-work-orders\[data-astro-cid-[\w-]+\]\{[^}]*grid-template-columns:minmax\(0,1fr\)/.test(preCall), "work orders stack by default");
-assert.ok(/@media \(width>=768px\)\{\.pc-work-orders\[data-astro-cid-[\w-]+\]\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\}\}/.test(preCall), "work orders sit side by side on desktop");
+assert.ok(/@media \(width>=768px\)\{\.pc-work-orders\[data-astro-cid-[\w-]+\]\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)\;align-items:stretch\}/.test(preCall), "work orders stretch side by side on desktop");
 const workOrders = preCall.slice(workOrdersStart, workOrdersEnd);
 const workOrderHTML = [...workOrders.matchAll(/<article\b[\s\S]*?<\/article>/g)].map((match) => match[0]);
 assert.equal(workOrderHTML.length, 2, "two preparation work orders");
 const workOrderText = workOrderHTML.map(visible);
 assert.ok(workOrderText[0].includes("Work order No. 0001 Your Consultation"));
+assert.ok(workOrderText[0].endsWith("30 min With George"), "consultation bottom line");
+assert.match(workOrderHTML[0], /ticket--consultation/, "consultation uses pinned-total layout");
 assert.ok(workOrderText[1].includes("Work order No. 0002 Bring to the call"));
 assert.deepEqual(
   [...workOrderHTML[0].matchAll(/<span class="ticket__label"[^>]*>([\s\S]*?)<\/span>/g)].map((match) => visible(match[1])),
@@ -215,8 +221,9 @@ assert.match(bookMain, /data-cal-link="george-at-landed-local-u6v7fc\/missed-job
 assert.ok(bookMain.indexOf("data-cal-host") < bookMain.indexOf("data-cal-fallback"), "fallback is below calendar");
 assert.ok(bookMain.includes(`href="${event}"`), "fallback uses same event");
 assert.ok(visible(bookMain).includes("Open the booking calendar"));
+assert.match(bookStyles, /\.booking-embed__contact\[data-astro-cid-[\w-]+\]\{max-width:none;[^}]*text-align:center/, "contact paragraph overrides the global prose-width limit");
 const styleguide = await read("styleguide/index.html");
-const serviceNames = ["AI Receptionist", "Speed-to-Lead & Reactivation", "Ads That Book Jobs", "Workflow Automation", "CRM Buildout", "Custom AI Tools"];
+const serviceNames = ["Virtual Receptionist", "Speed-to-Lead & Reactivation", "Ads That Book Jobs", "Workflow Automation", "CRM Buildout", "Custom Tools"];
 for (const [page, html] of [["home", home], ["styleguide", styleguide]]) {
   const cards = [...html.matchAll(/<article class="svc__card"[^>]*>[\s\S]*?<\/article>/g)].map((m) => m[0]);
   const rows = [...html.matchAll(/<details class="svc__row"[^>]*>[\s\S]*?<\/details>/g)].map((m) => m[0]);
@@ -242,7 +249,7 @@ for (const [page, html] of [["home", home], ["styleguide", styleguide]]) {
   assert.ok(!visible(html).includes("Five ways we fix the leaks"), `${page}: no old heading`);
 }
 assert.ok(visible(styleguide).includes("six cards in three equal-height, two-card rows"));
-assert.ok(visible(styleguide).includes("Custom AI Tools is no longer full width."));
+assert.ok(visible(styleguide).includes("Custom Tools is no longer full width."));
 const prepLabels = (html) => [...html.matchAll(/data-prep-item="([^"]*)"/g)].map((match) => decode(match[1]));
 assert.deepEqual(prepLabels(book), prepLabels(preCall), "same six preparation items on both booking surfaces");
 assert.deepEqual(prepLabels(styleguide), Array(5).fill(prepLabels(book)).flat(), "06b, three ticket grounds, and rendered booking example use live preparation");
@@ -269,6 +276,11 @@ assert.ok(videoScript.includes("player.seekTo(pendingSeconds, true)") && videoSc
 const shellScript = await readFile(new URL("src/scripts/shell.ts", root), "utf8");
 assert.ok(shellScript.includes('(prefers-reduced-motion: reduce)') && shellScript.includes('"instant" : "smooth"'));
 assert.ok(preCallVisible.includes("You're not looking to fix anything right now"));
+for (const line of [
+  "You're doing real revenue with steady leads",
+  "Calls, follow-up or admin cost you jobs or hours",
+  "You'd invest to fix a five- or six-figure problem",
+]) assert.ok(preCallVisible.includes(line), `fit copy: ${line}`);
 assert.ok(preCallVisible.includes("No. It's a diagnosis. If we're not the right fix yet, I'll tell you."));
 assert.ok(preCallVisible.includes("Questions before then? Call or text George: 614-321-8001"));
 assert.match(preCall, /href="sms:\+16143218001"/);
@@ -321,6 +333,34 @@ async function* files(dir) {
 for await (const path of files(dist)) {
   if (!path.pathname.endsWith(".html")) continue;
   const html = await readFile(path, "utf8");
+  // Redirect stubs have no shared page head; every full page uses the supplied image.
+  if (meta(html, "og:image")) {
+    const isPreCall = path.pathname.endsWith("/before-our-call/index.html");
+    const shareUrl = `https://www.landedlocal.com/og-${isPreCall ? "before-our-call" : "landed-local"}.png`;
+    assert.equal(meta(html, "og:image"), shareUrl, path.pathname);
+    assert.equal(meta(html, "twitter:image"), shareUrl, path.pathname);
+    assert.equal(meta(html, "og:image:type"), "image/png");
+    assert.equal(meta(html, "og:image:width"), "1200");
+    assert.equal(meta(html, "og:image:height"), "630");
+    assert.equal(meta(html, "twitter:card"), "summary_large_image");
+    const alt = isPreCall ? "Before our call: a 5-minute video from Landed Local" : "Landed Local — Land more local jobs. Systems for local service businesses";
+    assert.equal(meta(html, "og:image:alt"), alt);
+    assert.equal(meta(html, "twitter:image:alt"), alt);
+  }
+  const approvedQuestion = "Will callers know it's AI?";
+  const approvedAnswer = "It sounds natural, and it's set up to say it's an AI assistant if someone asks. Anything tricky goes straight to your team.";
+  const contentWithoutFAQ = decode(html)
+    .replaceAll(approvedQuestion, "")
+    .replaceAll(approvedAnswer, "");
+  assert.ok(!/\bAI\b/i.test(contentWithoutFAQ), `Unapproved wording in page, head, alt, aria-label, or schema: ${path.pathname}`);
+  assert.ok(!html.includes("og-" + "image.png"), `Retired share image reference: ${path.pathname}`);
+  if (path.pathname.endsWith("/dist/index.html") || path.pathname.endsWith("/styleguide/index.html")) {
+    const faq = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+      .map(match => JSON.parse(match[1])).find(item => item["@type"] === "FAQPage");
+    const preserved = faq?.mainEntity.find(item => item.name === approvedQuestion);
+    assert.equal(preserved?.acceptedAnswer.text, approvedAnswer, "approved FAQ schema stays exact");
+    assert.ok(visible(html).includes(approvedQuestion) && visible(html).includes(approvedAnswer), "approved visible FAQ stays exact");
+  }
   assert.ok(!/<a\b[^>]*href=["'][^"']*\/before-our-call(?:[\/#?"'])/i.test(html), `Incoming hidden-page link: ${path.pathname}`);
   // Do not scan SVG coordinates, preserved brand paths, scripts, or historical uploads.
   const visibleText = visible(html).replace(/\/get-a-mockup\/?/g, "");
@@ -328,7 +368,13 @@ for await (const path of files(dist)) {
   const withoutPhoneDemo = visibleText.replace(/Free estimate tomorrow at 9:00 AM or 2:30 PM\?/g, "").replaceAll("30 minutes free.", "30 minutes available.");
   assert.ok(!/\b(?:free|roofing|hvac|trusted by)\b|ohio[\s\u00a0]+state|\$0|missed-jobs review/i.test(withoutPhoneDemo), `Stale consultation or niche wording: ${path.pathname}`);
 }
-const png = await readFile(new URL("public/og-image.png", root));
-assert.equal(png.readUInt32BE(16), 1200);
-assert.equal(png.readUInt32BE(20), 630);
+for (const image of ["og-landed-local.png", "og-before-our-call.png"]) {
+  const png = await readFile(new URL(`public/${image}`, root));
+  assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", `${image}: PNG signature`);
+  assert.equal(png.readUInt32BE(16), 1200, `${image}: width`);
+  assert.equal(png.readUInt32BE(20), 630, `${image}: height`);
+  assert.deepEqual(await readFile(new URL(image, dist)), png, `${image}: supplied bytes preserved`);
+}
+assert.ok(!(await readdir(new URL("public/", root))).some(name => /^og-image\./.test(name)), "retired share image was removed");
+await assert.rejects(access(new URL("scripts/render-og.mjs", root)), { code: "ENOENT" });
 console.log("Static output passed: consultation copy and metadata, booking destinations, accessible tools loop, styleguide variants, calendar configuration, schema, robots, redirects, sitemap, hidden links, and OG dimensions.");

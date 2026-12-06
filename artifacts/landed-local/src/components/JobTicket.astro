@@ -112,6 +112,9 @@ const hasValue = (value: string | number | undefined) => value !== undefined && 
   .ticket__total { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space); margin-top: calc(var(--space) * 2.5); padding-top: calc(var(--space) * 2);
     border-top: var(--stroke-outline) solid var(--color-charcoal); font-weight: var(--weight-semibold); }
   .ticket__total--previous { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+  .ticket--consultation { display: flex; flex-direction: column; }
+  .ticket--consultation .ticket__items { margin-bottom: calc(var(--space) * 2.5); }
+  .ticket--consultation .ticket__total { margin-top: auto; }
   .ticket__total > :first-child { overflow-wrap: anywhere; }
   .ticket__total > :last-child { justify-self: end; white-space: nowrap; }
   .ticket__total .stat { font-size: var(--text-h3); }
@@ -135,7 +138,7 @@ const hasValue = (value: string | number | undefined) => value !== undefined && 
   .ticket--compact-result .ticket__value { font-weight: var(--weight-heavy); }
   .ticket--compact-result .ticket__leader { display: block; }
   .ticket--compact-result .ticket__stamp-row { margin-top: auto; }
-  .ticket__items--agenda .ticket__item--value { display: flex; align-items: baseline; }
+  .ticket__items--agenda .ticket__item--value { display: flex; align-items: last baseline; }
   .ticket__items--agenda .ticket__label { flex: 0 1 auto; }
   .ticket__items--agenda .ticket__leader { display: block; flex: 1 0 calc(var(--space) * 2); }
   .ticket .ticket__items--agenda .ticket__value { flex: none; white-space: nowrap; overflow-wrap: normal; text-align: right; color: var(--color-teal); font-size: var(--text-body); font-weight: var(--weight-bold); }

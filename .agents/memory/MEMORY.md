@@ -2,7 +2,7 @@
 - [SVG reveal sizing](svg-reveal-sizing.md) — non-scaling strokes need clip reveals; normalized dashes can leave stretched marks partially invisible.
 - [Astro attribute forwarding](astro-attribute-forwarding.md) — explicit attributes beat spreads; compute configurable defaults from incoming props.
 - [Astro CSS specificity](astro-css-specificity.md) — child scope attributes can outweigh parent global overrides; verify compiled specificity at mobile breakpoints.
-- [SEO identity](seo-identity.md) — keep business schema free of owner fields; explicitly approved metadata may name George.
+- [SEO identity](seo-identity.md) — keep schema business-only; approved metadata may name George; “AI” stays only in the preserved FAQ.
 - [Accessibility constraints](accessibility-constraints.md) — preserve the design during audits; full orange is large-text only, and small labels on charcoal need teal-light.
 - [Booking presentation](booking-presentation.md) — keep the phone header CTA hidden; calendar time-zone choice must remain visible when hiding event details.
 - [Tools motion exception](tools-motion-exception.md) — the user explicitly permits a controlled continuous tools loop; other animation stays once-only.

@@ -37,7 +37,7 @@ const {
   robots,
   hideBookingActions = false,
 } = Astro.props;
-const fullTitle = title === site.business.name ? title : `${title} | ${titleSuffix}`;
+const fullTitle = title === titleSuffix ? title : `${title} | ${titleSuffix}`;
 const canonicalPath = Astro.url.pathname.replace(/\/$/, "") || "/";
 const canonical = new URL(canonicalPath === "/404" ? "/404.html" : canonicalPath, site.site.url).href;
 const ogImageUrl = new URL(ogImage, site.site.url).href;

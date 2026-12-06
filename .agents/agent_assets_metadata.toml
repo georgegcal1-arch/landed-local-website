@@ -42,3 +42,17 @@ mtime_ms = 1793243358359
 storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:6faabcc3-9915-4a85-9062-a954e1943752/9e1a6b6b-b1e1-475d-a07f-30dc8702c82c/b8f606ae-b306-4677-b97e-c3474fdba51a"
 storage_version_token = "1793243452895317"
 content_type = "text/html"
+
+[[outputs]]
+id = "J38rTKfgVBTbxhE3RxVWb"
+uri = "file://artifacts/landed-local/SHARING-LAYOUT-REPORT.md"
+type = "text"
+title = "Sharing and layout completion report"
+description = "Changed files, every wording change, responsive checks, preserved FAQ and hidden-page checks, and public image URL status."
+logical_id = "3a72bab5-596c-49b3-b623-58aac04e55cd"
+content_hash = "sha256:e3f23f584104618a3e5c1d7a905211350b79c86aac8839fae2ed51e908768b6d"
+size = 7377
+mtime_ms = 1796531691305
+storage_uri = "gcs://replit-rams-assets-spock/rams/assets/repl:6faabcc3-9915-4a85-9062-a954e1943752/3a72bab5-596c-49b3-b623-58aac04e55cd/e88f1a67-2e37-4dcd-ae37-1048773eef8d"
+storage_version_token = "1796531725884078"
+content_type = "text/markdown"

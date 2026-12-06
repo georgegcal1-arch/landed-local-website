@@ -96,7 +96,7 @@ const proofCard = site.caseStudies.cards[0];
           <div><span class="sg-meta">h1 Manrope 800 var(--text-h1)</span><p class="sg-h1-sample">More Landed Jobs. No New Hires.</p></div>
           <div><span class="sg-meta">h2 Manrope 800 var(--text-h2)</span><h2>Six ways we land you more jobs</h2></div>
           <div><span class="sg-meta">h3 Manrope 700 var(--text-h3)</span><h3>Never miss another call</h3></div>
-          <div><span class="sg-meta">body Inter 400 var(--text-body)</span><p>We find where your business is losing jobs and time, and build the AI system that fixes it.</p></div>
+          <div><span class="sg-meta">body Inter 400 var(--text-body)</span><p>We find where your business is losing jobs and time, and build the system that fixes it.</p></div>
           <div><span class="sg-meta">small Inter 500 var(--text-small)</span><p><small>Based in Columbus, Ohio. Working with local service businesses.</small></p></div>
           <div>
             <span class="sg-meta">stat Manrope 800 tabular</span>
@@ -225,7 +225,7 @@ const proofCard = site.caseStudies.cards[0];
     {grounds.map(({ bg, label }) => (
       <Section id={`tickets-${bg}`} bg={bg} blueprint>
         <Eyebrow>09 JobTicket on {label}</Eyebrow>
-        <p class="sg-meta">Used on /book. Line items with times instead of checks</p>
+        <p class="sg-meta">Used on /book. Line items with times instead of checks; dotted leaders and non-wrapping times align with the last line of each label.</p>
         <div class="sg-split">
           <JobTicket number="0001" title={site.booking.callName} agenda
             items={site.booking.agendaItems}
@@ -241,11 +241,14 @@ const proofCard = site.caseStudies.cards[0];
               { label: `${site.business.city}, ${site.business.state}` },
               { label: `Call or text ${site.contact.phoneDisplay}` },
             ]} />
-          <JobTicket number="0001" title="Your Consultation" items={consultationItems.map((label) => ({ label }))} />
-          <JobTicket number="0002" title="Bring to the call" items={[]}>
-            <PreparationChecklist slot="items" />
-          </JobTicket>
+          <div class="sg-precall-tickets">
+            <JobTicket class="ticket--consultation" number="0001" title="Your Consultation" items={consultationItems.map((label) => ({ label }))} total={{ label: "30 min", value: `With ${site.business.ownerFirst}` }} />
+            <JobTicket number="0002" title="Bring to the call" items={[]}>
+              <PreparationChecklist slot="items" />
+            </JobTicket>
+          </div>
         </div>
+        <p class="sg-meta">Pre-call tickets stretch to equal heights on desktop and stack at natural heights on phones. “Your Consultation” pins its 30 min / With George line to the bottom; preparation boxes remain tickable.</p>
       </Section>
     ))}
   </div>
@@ -369,7 +372,7 @@ const proofCard = site.caseStudies.cards[0];
   <Section id="service-grid" bg="charcoal" blueprint>
     <Eyebrow>13 ServiceGrid</Eyebrow>
     <h2 class="sg-h">Service cards and rows</h2>
-    <p class="sg-meta">Usage: six cards in three equal-height, two-card rows on desktop; one column of tap-to-open rows on phones. Custom AI Tools is no longer full width.</p>
+    <p class="sg-meta">Usage: six cards in three equal-height, two-card rows on desktop; one column of tap-to-open rows on phones. Custom Tools is no longer full width.</p>
     <ServiceGrid services={services} href={site.booking.bookPath} />
   </Section>
 
@@ -425,7 +428,7 @@ const proofCard = site.caseStudies.cards[0];
     <PhoneDemo />
   </Section>
   <div id="book-section">
-    <p class="sg-meta sg-book-note">Booking page (/book) content: shared live preparation, timed agenda, calendar and after-booking guidance. “Pick a time ↓” jumps to the calendar with a sticky-header offset, smoothly unless reduced motion is enabled. The header button does the same on /book only; elsewhere it opens /book. “Ballpark is fine.” sits above the preparation items.</p>
+    <p class="sg-meta sg-book-note">Booking page (/book) content: shared live preparation, timed agenda, calendar and after-booking guidance. Agenda times align to the last line; the contact line centers across the full charcoal-band content width. “Pick a time ↓” jumps to the calendar with a sticky-header offset, smoothly unless reduced motion is enabled. The header button does the same on /book only; elsewhere it opens /book. “Ballpark is fine.” sits above the preparation items.</p>
     <BookSection id="book-section-example" headingAs="h2" />
   </div>
 </BaseLayout>
@@ -453,6 +456,8 @@ const proofCard = site.caseStudies.cards[0];
   .sg-row { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--space) * 2); margin: calc(var(--space) * 3) 0; }
   .sg-split { display: grid; gap: calc(var(--space) * 5); margin-top: calc(var(--space) * 3); align-items: start; }
   @media (min-width: 768px) { .sg-split { grid-template-columns: 1fr 1fr; } }
+  .sg-precall-tickets { grid-column: 1 / -1; display: grid; gap: calc(var(--space) * 5); align-items: start; }
+  @media (min-width: 768px) { .sg-precall-tickets { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; } }
   .sg-card-h { margin: calc(var(--space) * 2) 0 var(--space); }
   .sg-frame-img { max-width: calc(var(--space) * 40); }
   .sg-mobile-actions { display: grid; grid-template-columns: 1fr; gap: var(--space-button-stack); }
