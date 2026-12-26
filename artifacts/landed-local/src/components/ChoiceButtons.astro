@@ -1,0 +1,32 @@
+---
+/** One-of-several answer, built on real radio buttons (arrow keys move between them). */
+interface Props { name: string; label: string; outOf: number[]; selected: number; demoFocus?: boolean }
+const { name, label, outOf, selected, demoFocus = false } = Astro.props;
+---
+<fieldset class="choices">
+  <legend class="choices__label">{label}</legend>
+  <div class="choices__row">
+    {outOf.map((n) => (
+      <label class:list={["choices__item", { "choices__item--focus": demoFocus && n === selected }]}>
+        <input type="radio" name={name} value={n} checked={n === selected} autocomplete="off" />
+        <span>1 in {n}</span>
+      </label>
+    ))}
+  </div>
+</fieldset>
+
+<style>
+  .choices { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .choices__label { padding: 0; margin-bottom: var(--space); font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
+  .choices__row { display: flex; flex-wrap: wrap; gap: var(--space); }
+  .choices__item {
+    position: relative; display: flex; align-items: center; justify-content: center; cursor: pointer;
+    min-height: var(--button-min-h); min-width: calc(var(--space) * 11); padding-inline: calc(var(--space) * 2);
+    background: var(--color-white); border: var(--stroke-outline) solid var(--color-rule);
+    border-radius: var(--radius-sharp) var(--radius-sharp) var(--radius-sharp) var(--radius-corner);
+    font-weight: var(--weight-semibold);
+  }
+  .choices__item input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+  .choices__item:has(input:checked) { border-color: var(--color-teal); background: var(--color-teal-tint); }
+  .choices__item:has(input:focus-visible), .choices__item--focus { outline: var(--stroke-focus) solid var(--color-teal); outline-offset: var(--focus-offset); }
+</style>

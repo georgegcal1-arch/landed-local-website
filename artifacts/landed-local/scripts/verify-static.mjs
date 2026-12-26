@@ -12,6 +12,7 @@ const pages = {
   "index.html": "Landed Local | More Booked Jobs for Local Service Businesses",
   "book/index.html": "Book a Consultation | Landed Local",
   "privacy/index.html": "Privacy &amp; Terms | Landed Local",
+  "calculator/index.html": "What&#39;s Slipping Through the Cracks? | Landed Local",
   "before-our-call/index.html": "Before Our Consultation | Landed Local",
 };
 for (const [file, title] of Object.entries(pages)) {
@@ -19,7 +20,7 @@ for (const [file, title] of Object.entries(pages)) {
   assert.equal(html.match(/<title>(.*?)<\/title>/)?.[1], title, file);
   assert.equal((html.match(/<h1\b/g) || []).length, 1, `${file}: single h1`);
   assert.ok(meta(html, "description")?.length > 50, `${file}: description`);
-  assert.equal(meta(html, "og:title"), title);
+  assert.equal(decode(meta(html, "og:title")), decode(title));
   assert.equal(meta(html, "og:image:width"), "1200");
   assert.equal(meta(html, "og:image:height"), "630");
 }
@@ -38,7 +39,7 @@ for (const [html, title, description] of [
   [book, pages["book/index.html"], bookDescription],
 ]) {
   assert.equal(meta(html, "description"), description);
-  assert.equal(meta(html, "og:title"), title);
+  assert.equal(decode(meta(html, "og:title")), decode(title));
   assert.equal(meta(html, "twitter:title"), title);
   assert.equal(meta(html, "og:description"), description);
   assert.equal(meta(html, "twitter:description"), description);
@@ -316,7 +317,7 @@ const error = visible(await read("404.html"));
 assert.ok(error.includes("This page moved."));
 assert.ok(error.includes("The site changed. Here's where to go next."));
 const sitemap = await read("sitemap.xml");
-assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => new URL(m[1]).pathname).sort(), ["/", "/book", "/privacy"]);
+assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => new URL(m[1]).pathname).sort(), ["/", "/book", "/calculator", "/privacy"]);
 assert.equal(sitemap, await read("sitemap-0.xml"));
 for (const [from, to] of Object.entries({ websites: "/", "get-a-mockup": "/", thanks: "/", "after-launch": "/", about: "/", terms: "/privacy" })) {
   const html = await read(`${from}/index.html`);

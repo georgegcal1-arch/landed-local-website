@@ -1,0 +1,56 @@
+---
+import JobTicket from "./JobTicket.astro";
+import calculator from "../config/calculator";
+import type { Estimate } from "../scripts/calculator-math";
+/** The results work order. With no estimate it starts empty and the page script fills it in. */
+interface Props { sample?: Estimate }
+const { sample } = Astro.props;
+const copy = calculator.results;
+const byId = new Map(sample?.lines.map((line) => [line.id, line]));
+const empty = byId.size === 0;
+---
+<JobTicket title={copy.title} titleAs="h2" items={[]}>
+  <div class="est" slot="items">
+    <p class="est__empty" data-est-empty hidden={!empty}>{copy.empty}</p>
+    <p class="est__biggest" data-est-biggest hidden={empty || !sample?.biggest}>{sample?.biggest}</p>
+    <ul class="est__lines">
+      {calculator.problems.map((problem) => {
+        const line = byId.get(problem.id);
+        return (
+          <li class="est__line" data-est-line={problem.id} hidden={!line}>
+            <div class="est__row">
+              <span class="est__name">{problem.name}</span>
+              <span class="est__leader" aria-hidden="true"></span>
+              <span class="est__value stat" data-est-value>{line?.value}</span>
+            </div>
+            <p class="est__small" data-est-small hidden={!line?.small}>{line?.small}</p>
+            <p class="est__help">{problem.helps}</p>
+          </li>
+        );
+      })}
+    </ul>
+    <p class="est__total" data-est-total hidden={!sample?.total}>
+      <span>{copy.totalLabel}</span> <span class="est__total-value stat" data-est-total-value>{sample?.total}</span>
+    </p>
+  </div>
+</JobTicket>
+
+<style>
+  .est { display: grid; gap: calc(var(--space) * 2); }
+  .est [hidden], .est[hidden] { display: none; }
+  .est p { margin: 0; }
+  .est__biggest { font-weight: var(--weight-semibold); }
+  .est__lines { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--space) * 2.5); }
+  .est__lines:not(:has(li:not([hidden]))) { display: none; }
+  .est__row { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space); }
+  .est__leader { flex: 1; min-width: calc(var(--space) * 2); border-bottom: var(--leader-dot) dotted var(--color-steel); transform: translateY(calc(var(--space) * -0.5)); }
+  .est__value { margin-left: auto; }
+  .est .est__small, .est .est__help { font-size: var(--text-small); color: var(--color-steel); }
+  @media (max-width: 767px) {
+    .est__row { flex-direction: column; }
+    .est__leader { display: none; }
+    .est__value { margin-left: 0; }
+  }
+  .est__total { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space); padding-top: calc(var(--space) * 2); border-top: var(--stroke-outline) solid var(--color-charcoal); font-weight: var(--weight-semibold); }
+  .est__total-value { font-size: var(--text-h3); }
+</style>

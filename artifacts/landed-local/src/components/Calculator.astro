@@ -1,0 +1,212 @@
+---
+import Button from "./Button.astro";
+import ProblemCard from "./ProblemCard.astro";
+import QuestionGroup from "./QuestionGroup.astro";
+import NumberField from "./NumberField.astro";
+import ChoiceButtons from "./ChoiceButtons.astro";
+import EstimateTicket from "./EstimateTicket.astro";
+import CopyFallback from "./CopyFallback.astro";
+import calculator from "../config/calculator";
+import { site } from "../config/site";
+
+const q = calculator.questions;
+const name = (id: string) => calculator.problems.find((p) => p.id === id)!.name;
+---
+<div class="calc" data-calculator>
+  <div class="calc__ask">
+    <fieldset class="calc__picker">
+      <legend><h2>{calculator.picker.heading}</h2></legend>
+      <p class="calc__hint"><small>{calculator.picker.hint}</small></p>
+      {calculator.problems.map((p) => <ProblemCard value={p.id} title={p.title} text={p.text} />)}
+    </fieldset>
+
+    <QuestionGroup group="job" hidden>
+      <NumberField id="jobValue" money {...q.jobValue} />
+    </QuestionGroup>
+    <QuestionGroup group="calls" title={name("calls")} hidden>
+      <NumberField id="callsPerWeek" {...q.callsPerWeek} />
+      <ChoiceButtons name="callsOutOf" label={q.callsShare.label} outOf={calculator.missedCallOptions.outOf} selected={calculator.missedCallOptions.defaultOutOf} />
+    </QuestionGroup>
+    <QuestionGroup group="leads" title={name("leads")} hidden>
+      <NumberField id="leadsPerMonth" {...q.leadsPerMonth} />
+      <ChoiceButtons name="leadsOutOf" label={q.leadsShare.label} outOf={calculator.oldLeadOptions.outOf} selected={calculator.oldLeadOptions.defaultOutOf} />
+    </QuestionGroup>
+    <QuestionGroup group="slow" title={name("slow")} hidden>
+      <NumberField id="slowMonths" {...q.slowMonths} />
+      <NumberField id="slowJobs" {...q.slowJobs} />
+    </QuestionGroup>
+    <QuestionGroup group="office" title={name("office")} hidden>
+      <NumberField id="officeHours" {...q.officeHours} />
+    </QuestionGroup>
+    <QuestionGroup group="info" title={name("info")} hidden>
+      <p class="calc__info">{q.infoNote}</p>
+    </QuestionGroup>
+  </div>
+
+  <div class="calc__side">
+    <EstimateTicket />
+    <p class="calc__note"><small>{calculator.results.note}</small></p>
+    <div class="calc__next" data-next hidden>
+      <Button href={site.booking.bookPath} fullWidthMobile>{site.booking.buttonLabel}</Button>
+      <p class="calc__reassure"><small>{calculator.next.reassurance}</small></p>
+      <Button variant="secondary" fullWidthMobile data-copy aria-live="polite">{calculator.next.copy}</Button>
+      <CopyFallback id="calc-summary" hidden />
+      <Button variant="text-link" data-reset>{calculator.next.startOver}</Button>
+    </div>
+    <p class="sr-only" aria-live="polite" data-announce></p>
+  </div>
+</div>
+
+<script>
+  import calculator, { type ProblemId } from "../config/calculator";
+  import { estimate, fieldLimits, readNumber, type Answers, type FieldId } from "../scripts/calculator-math";
+
+  const root = document.querySelector<HTMLElement>("[data-calculator]");
+  if (root) {
+    const one = <T extends Element = HTMLElement>(selector: string) => root.querySelector<T & HTMLElement>(selector)!;
+    const boxes = [...root.querySelectorAll<HTMLInputElement>("[data-problem]")];
+    const fieldIds = Object.keys(fieldLimits) as FieldId[];
+    const fields = Object.fromEntries(fieldIds.map((id) => [id, one<HTMLInputElement>(`#${id}`)])) as Record<FieldId, HTMLInputElement>;
+    const copyButton = one<HTMLButtonElement>("[data-copy]");
+    let announceTimer = 0;
+    let copiedTimer = 0;
+
+    const share = (name: string) => Number(one<HTMLInputElement>(`input[name="${name}"]:checked`).value);
+    const answers = (): Answers => ({
+      picked: boxes.filter((b) => b.checked).map((b) => b.value as ProblemId),
+      values: Object.fromEntries(fieldIds.map((id) => [id, fields[id].value])),
+      callsOutOf: share("callsOutOf"),
+      leadsOutOf: share("leadsOutOf"),
+    });
+
+    const show = (element: HTMLElement, text: string) => { element.textContent = text; element.hidden = !text; };
+
+    /** Plain-text copy of what is on screen. Only picked problems are included. */
+    function summary() {
+      const a = answers();
+      const result = estimate(a);
+      const q = calculator.questions;
+      const asked: string[] = [];
+      const add = (id: FieldId, label: string) => {
+        const typed = fields[id].value.trim();
+        if (typed && readNumber(typed, fieldLimits[id]).value !== null) asked.push(`${label} ${id === "jobValue" ? "$" : ""}${typed.replace(/^\$\s*/, "")}`);
+      };
+      const has = (id: ProblemId) => a.picked.includes(id);
+      if (has("calls") || has("leads") || has("slow")) add("jobValue", q.jobValue.label);
+      if (has("calls")) { add("callsPerWeek", q.callsPerWeek.label); asked.push(`${q.callsShare.label} 1 in ${a.callsOutOf}`); }
+      if (has("leads")) { add("leadsPerMonth", q.leadsPerMonth.label); asked.push(`${q.leadsShare.label} 1 in ${a.leadsOutOf}`); }
+      if (has("slow")) { add("slowMonths", q.slowMonths.label); add("slowJobs", q.slowJobs.label); }
+      if (has("office")) add("officeHours", q.officeHours.label);
+      const next = calculator.next;
+      return [
+        next.summaryTitle,
+        "", `${next.picked}:`, ...calculator.problems.filter((p) => has(p.id)).map((p) => `- ${p.title}`),
+        ...(asked.length ? ["", `${next.answers}:`, ...asked.map((line) => `- ${line}`)] : []),
+        "", `${next.results}:`,
+        ...(result.biggest ? [result.biggest] : []),
+        ...result.lines.map((l) => `- ${l.name}: ${l.value}${l.small ? `. ${l.small}` : ""}`),
+        ...(result.total ? [`${calculator.results.totalLabel} ${result.total}`] : []),
+        "", calculator.results.note,
+      ].join("\n");
+    }
+
+    function render() {
+      const a = answers();
+      const has = (id: ProblemId) => a.picked.includes(id);
+      root!.querySelectorAll<HTMLElement>("[data-group]").forEach((group) => {
+        const id = group.dataset.group!;
+        group.hidden = id === "job" ? !(has("calls") || has("leads") || has("slow")) : !has(id as ProblemId);
+      });
+      for (const id of fieldIds) {
+        const { error } = readNumber(fields[id].value, fieldLimits[id]);
+        const message = one(`#${id}-error`);
+        if (message.textContent !== error) message.textContent = error;
+        if (error) fields[id].setAttribute("aria-invalid", "true");
+        else fields[id].removeAttribute("aria-invalid");
+      }
+
+      const result = estimate(a);
+      for (const item of root!.querySelectorAll<HTMLElement>("[data-est-line]")) {
+        const line = result.lines.find((l) => l.id === item.dataset.estLine);
+        item.hidden = !line;
+        item.querySelector("[data-est-value]")!.textContent = line?.value ?? "";
+        show(item.querySelector<HTMLElement>("[data-est-small]")!, line?.small ?? "");
+      }
+      const any = result.lines.length > 0;
+      one("[data-est-empty]").hidden = any;
+      show(one("[data-est-biggest]"), any ? result.biggest : "");
+      one("[data-est-total]").hidden = !result.total;
+      one("[data-est-total-value]").textContent = result.total;
+      one("[data-next]").hidden = !any;
+
+      const box = one<HTMLTextAreaElement>("[data-summary]");
+      if (!any) one("[data-blocked]").hidden = true;
+      else if (!one("[data-blocked]").hidden) box.value = summary();
+
+      window.clearTimeout(announceTimer);
+      announceTimer = window.setTimeout(() => {
+        one("[data-announce]").textContent = any
+          ? [result.biggest, ...result.lines.map((l) => `${l.name}: ${l.value}`), result.total && `${calculator.results.totalLabel} ${result.total}`].filter(Boolean).join(". ")
+          : calculator.results.empty;
+      }, 500);
+    }
+
+    copyButton.addEventListener("click", async () => {
+      const text = summary();
+      try {
+        await navigator.clipboard.writeText(text);
+        one("[data-blocked]").hidden = true;
+        copyButton.textContent = calculator.next.copied;
+        window.clearTimeout(copiedTimer);
+        copiedTimer = window.setTimeout(() => { copyButton.textContent = calculator.next.copy; }, 2000);
+      } catch {
+        const box = one<HTMLTextAreaElement>("[data-summary]");
+        box.value = text;
+        one("[data-blocked]").hidden = false;
+        box.focus();
+        box.select();
+      }
+    });
+
+    one("[data-reset]").addEventListener("click", () => {
+      boxes.forEach((b) => { b.checked = false; });
+      fieldIds.forEach((id) => { fields[id].value = ""; });
+      for (const [name, value] of [["callsOutOf", calculator.missedCallOptions.defaultOutOf], ["leadsOutOf", calculator.oldLeadOptions.defaultOutOf]]) {
+        one<HTMLInputElement>(`input[name="${name}"][value="${value}"]`).checked = true;
+      }
+      one("[data-blocked]").hidden = true;
+      one<HTMLTextAreaElement>("[data-summary]").value = "";
+      render();
+      boxes[0].focus();
+    });
+
+    root.addEventListener("input", render);
+    root.addEventListener("change", render);
+    // Keeps the screen in step if the browser restores ticks after going back.
+    window.addEventListener("pageshow", render);
+    render();
+  }
+</script>
+
+<style>
+  .calc { display: grid; gap: calc(var(--space) * 6); align-items: start; }
+  .calc [hidden] { display: none; }
+  .sr-only { position: absolute; width: var(--stroke-hair); height: var(--stroke-hair); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .calc__ask, .calc__side { display: grid; gap: calc(var(--space) * 3); min-width: 0; }
+  .calc__picker { border: 0; margin: 0; padding: 0; min-width: 0; }
+  .calc__picker legend { padding: 0; }
+  .calc__picker legend h2 { margin: 0; }
+  .calc__hint { margin: var(--space) 0 calc(var(--space) * 2); }
+  .calc__picker :global(.problem + .problem) { margin-top: calc(var(--space) * 1.5); }
+  .calc__info, .calc__note, .calc__reassure { margin: 0; }
+  .calc__next { display: grid; justify-items: start; gap: calc(var(--space) * 1.5); }
+  @media (max-width: 639px) { .calc__next { justify-items: stretch; } }
+  @media (min-width: 1024px) {
+    .calc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .calc__side {
+      position: sticky; top: calc(var(--header-h) + var(--space));
+      max-height: calc(100vh - var(--header-h) - var(--space) * 2); overflow-y: auto;
+      padding: var(--space); align-content: start;
+    }
+  }
+</style>

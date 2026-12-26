@@ -1,0 +1,25 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Section from "../components/Section.astro";
+import Eyebrow from "../components/Eyebrow.astro";
+import Calculator from "../components/Calculator.astro";
+import calculator from "../config/calculator";
+
+const { header } = calculator;
+---
+<BaseLayout title="What's Slipping Through the Cracks?" description="A quick calculator for local service businesses. Pick what sounds like you and get a rough number on missed calls, quiet leads, slow months and office work.">
+  <Section>
+    <header class="calc-head">
+      <Eyebrow>{header.eyebrow}</Eyebrow>
+      <h1>{header.title}</h1>
+      <p>{header.subline}</p>
+      <p><small>{header.note}</small></p>
+    </header>
+    <Calculator />
+  </Section>
+</BaseLayout>
+
+<style>
+  .calc-head { display: grid; justify-items: start; gap: calc(var(--space) * 2); margin-bottom: calc(var(--space) * 6); }
+  .calc-head > * { margin: 0; }
+</style>

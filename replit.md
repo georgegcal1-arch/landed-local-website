@@ -8,7 +8,8 @@ The site has one goal: get owners to book a free 30-minute call, the "Missed-Job
 Simplifying the old website-offer site into a short, focused agency site, one step per request.
 
 ## Rules for every change
-- Keep it simple: three pages (/, /book, /privacy), a 404, and one hidden page (/before-our-call: noindex, not in the nav or sitemap, linked only from the booking confirmation). Don't add pages, sections or features unless I ask.
+- Keep it simple: four pages (/, /book, /calculator, /privacy), a 404, and one hidden page (/before-our-call: noindex, not in the nav or sitemap, linked only from the booking confirmation). Don't add pages, sections or features unless I ask.
+- /calculator ("What's slipping through the cracks?") gives an owner a rough estimate from his own answers, in the browser, with nothing sent or saved; its numbers and words live in artifacts/landed-local/src/config/calculator.ts.
 - Static output only (Replit Static Deployment): no server, no database, no API routes.
 - /styleguide is the design source of truth (noindex, not in the sitemap). Pages use only components shown there; a new component goes on /styleguide first.
 - Colors, type sizes and spacing come only from src/styles/tokens.css. No hex values or one-off sizes in components or pages.

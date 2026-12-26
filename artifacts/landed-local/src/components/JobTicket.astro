@@ -2,7 +2,8 @@
 import Eyebrow from "./Eyebrow.astro";
 export interface TicketItem { label: string; value?: string | number }
 interface Props {
-  number: string;
+  /** Ticket number; leave out for a header with no number. */
+  number?: string;
   title: string;
   /** Optional system summary immediately below the title. */
   description?: string;
@@ -35,7 +36,7 @@ const hasValue = (value: string | number | undefined) => value !== undefined && 
     <Eyebrow as="span">Work order</Eyebrow>
     <div class:list={["ticket__head-meta", { "ticket__head-meta--stamp": topRight }]}>
       {topRight && <div class="ticket__stamp ticket__stamp--top-right" aria-label={resolvedStampText}><span>{resolvedStampText}</span></div>}
-      <span class="ticket__num">{number.startsWith("#") ? number : `No. ${number}`}</span>
+      {number && <span class="ticket__num">{number.startsWith("#") ? number : `No. ${number}`}</span>}
     </div>
   </header>
   <TitleTag class="ticket__title">{title}</TitleTag>

@@ -1,0 +1,15 @@
+---
+/** The questions for one problem, under its name. */
+interface Props { title?: string; group?: string; hidden?: boolean }
+const { title, group, hidden = false } = Astro.props;
+---
+<div class="qgroup" data-group={group} hidden={hidden}>
+  {title && <h3 class="qgroup__title">{title}</h3>}
+  <slot />
+</div>
+
+<style>
+  .qgroup { display: grid; gap: calc(var(--space) * 3); padding-top: calc(var(--space) * 3); border-top: var(--stroke-hair) solid var(--color-rule); }
+  .qgroup[hidden] { display: none; }
+  .qgroup__title { margin: 0; }
+</style>

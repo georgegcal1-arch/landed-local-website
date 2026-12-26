@@ -26,6 +26,15 @@ import CTABand from "../components/CTABand.astro";
 import DraftSheet from "../components/DraftSheet.astro";
 import HeroIntro from "../components/HeroIntro.astro";
 import { site } from "../config/site";
+import calculator from "../config/calculator";
+import NumberField from "../components/NumberField.astro";
+import ChoiceButtons from "../components/ChoiceButtons.astro";
+import ProblemCard from "../components/ProblemCard.astro";
+import QuestionGroup from "../components/QuestionGroup.astro";
+import FieldError from "../components/FieldError.astro";
+import CopyFallback from "../components/CopyFallback.astro";
+import EstimateTicket from "../components/EstimateTicket.astro";
+import { estimate } from "../scripts/calculator-math";
 import { services } from "../config/services";
 import tokens from "../styles/tokens.css?raw";
 import PreCallVideo from "../components/PreCallVideo.astro";
@@ -61,6 +70,14 @@ const faqs = [
 ];
 const items = ["How calls and leads move today", "What slips through, in dollars", "The one fix to start with"];
 const proofCard = site.caseStudies.cards[0];
+const sampleEstimate = estimate({
+  picked: ["calls", "leads", "slow", "office", "info"],
+  values: { jobValue: "5,000", callsPerWeek: "5", leadsPerMonth: "20", slowMonths: "3", slowJobs: "4", officeHours: "10" },
+  callsOutOf: 5,
+  leadsOutOf: 20,
+});
+const calcQ = calculator.questions;
+const calcProblem = calculator.problems[0];
 ---
 <BaseLayout title="Styleguide" description="Landed Local's internal reference for website typography, colors, components, and responsive design." noindex>
   <Section bg="paper" blueprint>
@@ -68,7 +85,7 @@ const proofCard = site.caseStudies.cards[0];
     <h1 class="sg-title"><PencilMark>More Landed Jobs.</PencilMark> No New Hires.</h1>
     <p class="sg-lede">Every shared component and variant, measured once. Scroll slowly: rulers, checks and pencil marks draw in once each.</p>
     <nav class="sg-toc" aria-label="Styleguide sections">
-      {["colors", "type", "buttons", "labels", "rulers", "checks", "cards", "frames", "tickets", "sections", "pencil-lg", "draft-sheet", "hero-intro", "hero-sheet", "hero-centered", "hero-split", "tool-strip", "tool-strip-lg", "tool-band", "cost-bill", "service-grid", "work-order-steps", "agency-faq", "booking-embed", "booking-inline", "booking-card", "cta-band", "cta-band-ticket", "phone-demo", "book-section"].map((s) => <a href={`#${s}`}>{s}</a>)}
+      {["colors", "type", "buttons", "labels", "rulers", "checks", "cards", "frames", "tickets", "sections", "pencil-lg", "draft-sheet", "hero-intro", "hero-sheet", "hero-centered", "hero-split", "tool-strip", "tool-strip-lg", "tool-band", "cost-bill", "service-grid", "work-order-steps", "agency-faq", "booking-embed", "booking-inline", "booking-card", "cta-band", "cta-band-ticket", "phone-demo", "book-section", "calculator"].map((s) => <a href={`#${s}`}>{s}</a>)}
     </nav>
   </Section>
   <RulerDivider variant="orange" />
@@ -431,6 +448,47 @@ const proofCard = site.caseStudies.cards[0];
     <p class="sg-meta sg-book-note">Booking page (/book) content: shared live preparation, timed agenda, calendar and after-booking guidance. Agenda times align to the last line; the contact line centers across the full charcoal-band content width. “Pick a time ↓” jumps to the calendar with a sticky-header offset, smoothly unless reduced motion is enabled. The header button does the same on /book only; elsewhere it opens /book. “Ballpark is fine.” sits above the preparation items.</p>
     <BookSection id="book-section-example" headingAs="h2" />
   </div>
+
+  <Section id="calculator" bg="offwhite">
+    <Eyebrow>18 Calculator</Eyebrow>
+    <h2 class="sg-h">Calculator pieces</h2>
+    <p class="sg-meta">Usage: /calculator only. Pick problem cards, answer the question groups, read the estimate work order. All words and numbers are in src/config/calculator.ts.</p>
+    <div class="sg-split">
+      <div class="sg-stack">
+        <span class="sg-meta">Number field: normal</span>
+        <NumberField id="sg-normal" {...calcQ.callsPerWeek} />
+        <span class="sg-meta">Focus</span>
+        <NumberField id="sg-focus" {...calcQ.callsPerWeek} demoFocus />
+        <span class="sg-meta">Filled, dollar amount</span>
+        <NumberField id="sg-filled" money {...calcQ.jobValue} value="5,000" />
+        <span class="sg-meta">Error</span>
+        <NumberField id="sg-error" {...calcQ.officeHours} value="120" error={calculator.errors.tooHigh.replace("{max}", String(calculator.limits.hours))} />
+        <span class="sg-meta">Copy blocked: text to select</span>
+        <CopyFallback id="sg-copy" value="My rough estimate" />
+        <span class="sg-meta">Field error message on its own</span>
+        <FieldError id="sg-message" message={calculator.errors.invalid} />
+        <span class="sg-meta">Choice buttons: selected</span>
+        <ChoiceButtons name="sg-choice" label={calcQ.callsShare.label} outOf={calculator.missedCallOptions.outOf} selected={calculator.missedCallOptions.defaultOutOf} />
+        <span class="sg-meta">Choice buttons: keyboard focus</span>
+        <ChoiceButtons name="sg-choice-focus" label={calcQ.leadsShare.label} outOf={calculator.oldLeadOptions.outOf} selected={calculator.oldLeadOptions.defaultOutOf} demoFocus />
+      </div>
+      <div class="sg-stack">
+        <span class="sg-meta">Problem card: unselected</span>
+        <ProblemCard value="sg-off" title={calcProblem.title} text={calcProblem.text} />
+        <span class="sg-meta">Selected</span>
+        <ProblemCard value="sg-on" title={calcProblem.title} text={calcProblem.text} checked />
+        <span class="sg-meta">Keyboard focus</span>
+        <ProblemCard value="sg-focus" title={calcProblem.title} text={calcProblem.text} demoFocus />
+        <span class="sg-meta">Question group</span>
+        <QuestionGroup title={calculator.problems[2].name}>
+          <NumberField id="sg-slow-months" {...calcQ.slowMonths} />
+          <NumberField id="sg-slow-jobs" {...calcQ.slowJobs} />
+        </QuestionGroup>
+        <span class="sg-meta">Results card, filled in</span>
+        <EstimateTicket sample={sampleEstimate} />
+      </div>
+    </div>
+  </Section>
 </BaseLayout>
 
 <style>
@@ -458,6 +516,7 @@ const proofCard = site.caseStudies.cards[0];
   @media (min-width: 768px) { .sg-split { grid-template-columns: 1fr 1fr; } }
   .sg-precall-tickets { grid-column: 1 / -1; display: grid; gap: calc(var(--space) * 5); align-items: start; }
   @media (min-width: 768px) { .sg-precall-tickets { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; } }
+  .sg-stack { display: grid; gap: calc(var(--space) * 2); min-width: 0; }
   .sg-card-h { margin: calc(var(--space) * 2) 0 var(--space); }
   .sg-frame-img { max-width: calc(var(--space) * 40); }
   .sg-mobile-actions { display: grid; grid-template-columns: 1fr; gap: var(--space-button-stack); }

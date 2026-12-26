@@ -1,4 +1,5 @@
 ---
+import calculator from "../config/calculator";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Section from "../components/Section.astro";
 import Eyebrow from "../components/Eyebrow.astro";
@@ -64,6 +65,7 @@ const values = ["A person, not a platform", "Done for you, not DIY", "Measured r
     <div class="home-actions home-after">
       <Button href={book} fullWidthMobile>{booking.buttonLabel}</Button>
       <p class="home-small"><small>{booking.reassurance}</small></p>
+      <p class="home-small"><small><a href={calculator.path}>{calculator.homeLink}</a></small></p>
     </div>
   </Section>
 

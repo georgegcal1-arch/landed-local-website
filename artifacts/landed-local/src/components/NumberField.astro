@@ -1,0 +1,40 @@
+---
+import FieldError from "./FieldError.astro";
+interface Props {
+  id: string;
+  label: string;
+  placeholder: string;
+  /** Show a $ in front and allow a decimal keypad. */
+  money?: boolean;
+  value?: string;
+  error?: string;
+  /** Styleguide only: show the focus ring without focus. */
+  demoFocus?: boolean;
+}
+const { id, label, placeholder, money = false, value, error = "", demoFocus = false } = Astro.props;
+---
+<div class="field">
+  <label class="field__label" for={id}>{label}</label>
+  <div class:list={["field__box", { "field__box--focus": demoFocus }]}>
+    {money && <span class="field__unit" aria-hidden="true">$</span>}
+    <input class="field__input" id={id} type="text" inputmode={money ? "decimal" : "numeric"} autocomplete="off"
+      placeholder={placeholder} value={value} aria-describedby={`${id}-error`} aria-invalid={error ? "true" : undefined} />
+  </div>
+  <FieldError id={`${id}-error`} message={error} />
+</div>
+
+<style>
+  .field { display: grid; gap: var(--space); position: relative; }
+  .field__label { font-weight: var(--weight-semibold); line-height: var(--leading-tight); }
+  .field__box {
+    display: flex; align-items: center; gap: var(--space); max-width: calc(var(--space) * 36);
+    min-height: var(--button-min-h); padding-inline: calc(var(--space) * 2);
+    background: var(--color-white); border: var(--stroke-hair) solid var(--color-steel); border-radius: var(--radius-input);
+  }
+  .field__box:focus-within, .field__box--focus { outline: var(--stroke-focus) solid var(--color-teal); outline-offset: var(--focus-offset); }
+  .field__box:has([aria-invalid="true"]) { border-color: var(--color-orange-burnt); border-width: var(--stroke-outline); }
+  .field__unit { color: var(--color-steel); }
+  .field__input { flex: 1; min-width: 0; align-self: stretch; border: 0; padding: 0; background: transparent; font: inherit; font-size: var(--text-body); color: var(--color-charcoal); }
+  .field__input:focus-visible { outline: none; }
+  .field__input::placeholder { color: var(--color-steel); }
+</style>

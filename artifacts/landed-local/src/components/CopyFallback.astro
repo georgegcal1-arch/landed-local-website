@@ -1,0 +1,16 @@
+---
+/** Shown only when the browser blocks copying: the text, ready to select. */
+import calculator from "../config/calculator";
+interface Props { id: string; value?: string; hidden?: boolean }
+const { id, value = "", hidden = false } = Astro.props;
+---
+<div class="copybox" data-blocked hidden={hidden}>
+  <label for={id}>{calculator.next.copyBlocked}</label>
+  <textarea id={id} rows="10" readonly data-summary>{value}</textarea>
+</div>
+
+<style>
+  .copybox { display: grid; gap: var(--space); width: 100%; font-size: var(--text-small); }
+  .copybox[hidden] { display: none; }
+  .copybox textarea { width: 100%; padding: var(--space); font: inherit; color: var(--color-charcoal); background: var(--color-white); border: var(--stroke-hair) solid var(--color-steel); border-radius: var(--radius-input); }
+</style>

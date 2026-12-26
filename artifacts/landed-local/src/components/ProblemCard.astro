@@ -1,0 +1,40 @@
+---
+/** A whole card that is one checkbox. Same orange square and teal check as CheckList preparation. */
+interface Props { value: string; title: string; text: string; checked?: boolean; demoFocus?: boolean }
+const { value, title, text, checked = false, demoFocus = false } = Astro.props;
+---
+<label class:list={["problem", { "problem--focus": demoFocus }]}>
+  <input class="problem__input" type="checkbox" value={value} checked={checked} autocomplete="off" data-problem />
+  <svg class="problem__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <rect x="4" y="4" width="16" height="16" />
+    <path d="M4 12.5 L9.5 18 L20 5" pathLength="1" />
+  </svg>
+  <span class="problem__body">
+    <span class="problem__title">{title}</span>
+    <span class="problem__text">{text}</span>
+  </span>
+</label>
+
+<style>
+  .problem {
+    position: relative; display: grid; grid-template-columns: var(--check-size) minmax(0, 1fr); gap: calc(var(--space) * 2); align-items: start;
+    cursor: pointer; padding: calc(var(--space) * 2.5); background: var(--color-white); color: var(--color-charcoal);
+    border: var(--stroke-outline) solid var(--color-rule);
+    border-radius: var(--radius-sharp) var(--radius-sharp) var(--radius-sharp) var(--radius-corner);
+    box-shadow: var(--shadow-card);
+  }
+  .problem:has(.problem__input:checked) { border-color: var(--color-teal); }
+  .problem:has(.problem__input:focus-visible), .problem--focus { outline: var(--stroke-focus) solid var(--color-teal); outline-offset: var(--focus-offset); }
+  .problem__input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .problem__mark { width: var(--check-size); height: var(--check-size); }
+  .problem__mark rect { fill: none; stroke: var(--color-orange); stroke-width: var(--stroke-outline); }
+  .problem__mark path { fill: none; stroke: var(--color-teal); stroke-width: var(--stroke-check); stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; }
+  .problem__input:checked + .problem__mark rect { visibility: hidden; }
+  .problem__input:checked + .problem__mark path { stroke-dashoffset: 0; opacity: 1; }
+  @media (prefers-reduced-motion: no-preference) {
+    .problem__input:checked + .problem__mark path { transition: stroke-dashoffset var(--dur-check) var(--ease-out); }
+  }
+  .problem__body { display: grid; gap: calc(var(--space) * 0.5); }
+  .problem__title { font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-h3); line-height: var(--leading-tight); }
+  .problem__text { line-height: var(--leading-body); }
+</style>
