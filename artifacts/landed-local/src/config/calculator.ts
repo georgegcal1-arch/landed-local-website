@@ -58,7 +58,7 @@ const calculator = {
     empty: "Pick a problem and your estimate shows up here.",
     biggest: "Biggest leak: {name}",
     monthly: "About {amount} a month",
-    slow: "About {amount} in each slow month",
+    slow: "About {amount} a slow month",
     hours: "About {hours} hours a year",
     hour: "About {hours} hour a year",
     weeks: "That's about {weeks} full work weeks.",

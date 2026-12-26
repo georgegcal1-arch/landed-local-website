@@ -6,7 +6,7 @@ const run = (picked, values, callsOutOf = 5, leadsOutOf = 20) => estimate({ pick
 const shown = (result) => Object.fromEntries(result.lines.map((line) => [line.id, line.value]));
 
 const a = run(["calls", "leads", "slow", "office"], { jobValue: "5,000", callsPerWeek: "5", leadsPerMonth: "20", slowMonths: "3", slowJobs: "4", officeHours: "10" });
-assert.deepEqual(shown(a), { calls: "About $20,000 a month", leads: "About $5,000 a month", slow: "About $20,000 in each slow month", office: "About 500 hours a year" });
+assert.deepEqual(shown(a), { calls: "About $20,000 a month", leads: "About $5,000 a month", slow: "About $20,000 a slow month", office: "About 500 hours a year" });
 assert.equal(a.lines[3].small, "That's about 12 full work weeks.");
 assert.equal(a.total, "About $25,000 a month");
 assert.equal(a.biggest, "Biggest leak: Missed calls");
