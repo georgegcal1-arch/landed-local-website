@@ -22,6 +22,7 @@ function loadYoutube() {
 document.querySelectorAll<HTMLElement>("[data-precall-video]").forEach((block) => {
   const videoId = block.dataset.videoId;
   const screen = block.querySelector<HTMLElement>("[data-video-screen]");
+  const title = block.dataset.videoTitle || "Before our call";
   const poster = block.querySelector<HTMLButtonElement>("[data-video-play]");
   const thumbnail = block.querySelector<HTMLImageElement>("[data-video-thumbnail]");
   if (!videoId || !screen || !poster || !thumbnail) return;
@@ -49,7 +50,7 @@ document.querySelectorAll<HTMLElement>("[data-precall-video]").forEach((block) =
     if (player) { player.seekTo(seconds, true); player.playVideo(); return; }
     if (iframe) return; // onReady consumes the most recent chapter, not the first click.
     iframe = document.createElement("iframe");
-    iframe.title = "Before our call video";
+    iframe.title = `${title} video`;
     iframe.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
     iframe.allowFullscreen = true;
     iframe.src = `https://www.youtube-nocookie.com/embed/${videoId}?rel=0&playsinline=1&enablejsapi=1&autoplay=1&start=${seconds}&origin=${encodeURIComponent(window.location.origin)}`;

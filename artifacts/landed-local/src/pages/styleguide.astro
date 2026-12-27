@@ -40,6 +40,7 @@ import tokens from "../styles/tokens.css?raw";
 import PreCallVideo from "../components/PreCallVideo.astro";
 import PreCallSteps from "../components/PreCallSteps.astro";
 import { consultationItems, afterCallSteps } from "../config/pre-call";
+import { caseStudies } from "../config/caseStudies";
 
 // Mirror the editable video constants on /before-our-call; static checks compare both examples.
 const VIDEO_ID = "qAN-nmc-kUE";
@@ -78,6 +79,7 @@ const sampleEstimate = estimate({
 });
 const calcQ = calculator.questions;
 const calcProblem = calculator.problems[0];
+const caseStudyExample = caseStudies[0];
 ---
 <BaseLayout title="Styleguide" description="Landed Local's internal reference for website typography, colors, components, and responsive design." noindex>
   <Section bg="paper" blueprint>
@@ -491,6 +493,42 @@ const calcProblem = calculator.problems[0];
       </div>
     </div>
   </Section>
+
+  <Section id="case-study-template" bg="offwhite">
+    <Eyebrow>19 Case study template</Eyebrow>
+    <h2 class="sg-h">Case study template</h2>
+    <p class="sg-meta">Set published to true and permission to true in src/config/caseStudies.ts after replacing every bracketed placeholder.</p>
+    <Card>
+      <Eyebrow>CASE STUDY</Eyebrow>
+      <h3>{caseStudyExample.summary}</h3>
+      <p>{caseStudyExample.company} · {caseStudyExample.trade} · {caseStudyExample.city}</p>
+      <h3>The problem</h3>
+      <p>{caseStudyExample.problem}</p>
+      <CheckList items={caseStudyExample.built} />
+      <JobTicket
+        title="Before and after"
+        titleAs="h3"
+        items={caseStudyExample.numbers.map((metric) => ({
+          label: `${metric.label} · ${metric.timePeriod}`,
+          value: `${metric.before} → ${metric.after}`,
+        }))}
+      />
+      <blockquote class="sg-case-quote">
+        <p>“{caseStudyExample.quote.text}”</p>
+        <cite>{caseStudyExample.quote.name}, {caseStudyExample.quote.role}</cite>
+      </blockquote>
+    </Card>
+  </Section>
+
+  <Section id="welcome-video" bg="paper">
+    <Eyebrow>20 Welcome video</Eyebrow>
+    <h2 class="sg-h">{site.welcomeVideo.heading}</h2>
+    <p class="sg-meta">Set show to true and add a YouTube video ID in src/config/site.ts.</p>
+    <div class="sg-welcome">
+      <Card><p>{site.welcomeVideo.text}</p></Card>
+      <PreCallVideo videoId="" chapters={[]} title={site.welcomeVideo.heading} />
+    </div>
+  </Section>
 </BaseLayout>
 
 <style>
@@ -533,4 +571,10 @@ const calcProblem = calculator.problems[0];
   .sg-sheet-demo { display: grid; gap: calc(var(--space) * 8); }
   :global(.sec.sg-tools-live) { padding-block: var(--tools-lg-pad); }
   .sg-sheet-demo :global(h3) { margin-top: 0; }
+  .sg-case-quote { margin: calc(var(--space) * 3) 0 0; }
+  .sg-case-quote p { margin: 0 0 calc(var(--space) * 2); }
+  .sg-case-quote cite { color: var(--color-steel); font-style: normal; }
+  .sg-welcome { display: grid; gap: calc(var(--space) * 4); align-items: center; }
+  .sg-welcome > :global(.precall-video) { margin: 0; }
+  @media (min-width: 768px) { .sg-welcome { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 </style>

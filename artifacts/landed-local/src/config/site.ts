@@ -126,6 +126,13 @@ export const site = {
   preCall: {
     path: "/before-our-call",
   },
+  /** Optional welcome video; keep both settings empty/off until approved. */
+  welcomeVideo: {
+    show: false,
+    videoId: "",
+    heading: "Meet George in 60 seconds.",
+    text: "Who I am and how I help local service businesses.",
+  },
   /** Tool compatibility shown on the future agency site. */
   tools: {
     /** Whether the tools strip is visible. */
@@ -247,6 +254,8 @@ export const site = {
     },
     /** Privacy page destination. */
     privacyHref: "/privacy",
+    /** Terms page destination. */
+    termsHref: "/terms",
     /** Copyright year. */
     year: 2026,
     /** Existing footer note, retained until the footer step. */

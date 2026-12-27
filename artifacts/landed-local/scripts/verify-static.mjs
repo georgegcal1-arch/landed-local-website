@@ -6,12 +6,13 @@ const root = new URL("../", import.meta.url);
 const dist = new URL("dist/", root);
 const read = (path) => readFile(new URL(path, dist), "utf8");
 const decode = (text) => text.replace(/&#39;|&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">");
-const visible = (html) => decode(html.replace(/<(script|style|svg)\b[^>]*>[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").trim();
+const visible = (html) => decode(html.replace(/<(script|style|svg)\b[^>]*>[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ")).replace(/\s+/g, " ").replace(/\s+([,.!?;:])/g, "$1").trim();
 const meta = (html, name) => html.match(new RegExp(`<meta (?:name|property)="${name}" content="([^"]*)"`))?.[1];
 const pages = {
   "index.html": "Landed Local | More Booked Jobs for Local Service Businesses",
   "book/index.html": "Book a Consultation | Landed Local",
-  "privacy/index.html": "Privacy &amp; Terms | Landed Local",
+  "privacy/index.html": "Privacy | Landed Local",
+  "terms/index.html": "Terms | Landed Local",
   "calculator/index.html": "What&#39;s Slipping Through the Cracks? | Landed Local",
   "before-our-call/index.html": "Before Our Consultation | Landed Local",
 };
@@ -32,6 +33,7 @@ const bookStyles = book + (await Promise.all(
 )).join("\n");
 const preCall = await read("before-our-call/index.html");
 const privacy = await read("privacy/index.html");
+const terms = await read("terms/index.html");
 const homeDescription = "Landed Local finds where local service businesses lose jobs and time, then builds the systems that fix it. Book a 30-minute consultation with George.";
 const bookDescription = "Book a 30-minute consultation with George to find where jobs slip through, what that costs, and what to fix first.";
 for (const [html, title, description] of [
@@ -309,21 +311,57 @@ assert.ok(embedScript.includes('layout: "month_view"') && embedScript.includes('
 assert.ok(embedScript.includes('"cal-brand": token("color-orange")'), "brand color from existing token");
 assert.ok(embedScript.includes("showTimezoneWhenEventDetailsHidden: true"), "timezone selector remains available");
 assert.ok(!embedScript.includes("fallback!.hidden = true"), "fallback remains available after readiness");
-// The shared footer and the explicitly preserved pages should not acquire new copy.
+// The shared footer and the legal pages use the same two destinations.
 const footer = (html) => html.match(/<footer\b[\s\S]*?<\/footer>/)?.[0].replace(/ruler-[a-z0-9]{7}/g, "ruler-instance");
 assert.equal(footer(home), footer(book), "same shared footer apart from unique SVG pattern IDs");
-for (const copy of ["Cal.com", "name", "company", "phone", "email", "booking answers", "Consent to calls and texts", "booking form", "Cloudflare Web Analytics", "do not sell", "information only", "guarantee", "Ohio law", "george@landedlocal.com"]) assert.ok(visible(privacy).includes(copy), copy);
+for (const html of [home, book, privacy, terms]) {
+  assert.match(html, /href="\/privacy"[^>]*>Privacy<\/a>/, "footer Privacy link");
+  assert.match(html, /href="\/terms"[^>]*>Terms<\/a>/, "footer Terms link");
+}
+for (const copy of ["Cal.com", "name", "company", "phone", "email", "booking answers", "booking form", "Cloudflare Web Analytics", "do not sell", "george@landedlocal.com"]) {
+  assert.ok(visible(privacy).includes(copy), copy);
+}
+for (const copy of [
+  "If you want text messages from us, you can say so on the booking form. It's optional.",
+  "you about your consultation: confirmations, reminders, the short video to watch before we talk, and replies to your questions.",
+  "Message frequency varies. Message and data rates may apply. Reply STOP to opt out at any time.",
+  "Reply HELP for help, or call or text 614-321-8001 or email george@landedlocal.com.",
+  "You don't have to agree to texts to book a consultation or work with us.",
+  "No mobile information will be shared with third parties or affiliates for marketing or promotional purposes.",
+  "The calculator runs in your browser. We don't collect or save the numbers you enter.",
+]) assert.ok(visible(privacy).includes(copy), `privacy copy: ${copy}`);
+assert.match(privacy, /href="\/terms"[^>]*>Terms<\/a>/);
+assert.ok(!visible(privacy).includes("Privacy & Terms"));
+for (const copy of [
+  "This website is for information only. It does not promise or guarantee specific results. Any work we agree to do together will have its own agreed scope and terms.",
+  "Ohio law governs these terms.",
+  "The calculator gives a rough estimate from the numbers you enter. It isn't a quote, financial advice or a promise of results.",
+  "sends texts about consultations to people who agree to get them: confirmations, reminders, a link to a short video, and replies to questions.",
+  "Message frequency varies. Message and data rates may apply.",
+  "To stop, reply STOP. We'll send one last text to confirm. For help, reply HELP, call or text 614-321-8001, or email george@landedlocal.com.",
+  "Carriers aren't responsible for delayed or undelivered messages.",
+  "See our Privacy page for how we handle your information.",
+]) assert.ok(visible(terms).includes(copy), `terms copy: ${copy}`);
+assert.match(terms, /href="\/privacy"[^>]*>Privacy page<\/a>/);
+assert.ok(!terms.includes("http-equiv="), "Terms is a standalone page, not a redirect");
 const error = visible(await read("404.html"));
 assert.ok(error.includes("This page moved."));
 assert.ok(error.includes("The site changed. Here's where to go next."));
 const sitemap = await read("sitemap.xml");
-assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => new URL(m[1]).pathname).sort(), ["/", "/book", "/calculator", "/privacy"]);
+assert.deepEqual([...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => new URL(m[1]).pathname).sort(), ["/", "/book", "/calculator", "/privacy", "/terms"]);
 assert.equal(sitemap, await read("sitemap-0.xml"));
-for (const [from, to] of Object.entries({ websites: "/", "get-a-mockup": "/", thanks: "/", "after-launch": "/", about: "/", terms: "/privacy" })) {
+for (const [from, to] of Object.entries({ websites: "/", "get-a-mockup": "/", thanks: "/", "after-launch": "/", about: "/" })) {
   const html = await read(`${from}/index.html`);
   assert.ok(html.includes(`http-equiv="refresh" content="0;url=${to}"`), from);
   assert.ok(html.includes('content="noindex"'));
 }
+let sampleRouteExists = true;
+try { await access(new URL("results/sample/index.html", dist)); } catch { sampleRouteExists = false; }
+assert.equal(sampleRouteExists, false, "unpublished sample case study is not built");
+assert.ok(!sitemap.includes("/results/"), "unpublished case study is not in the sitemap");
+assert.ok(!home.includes("data-precall-video") && !home.includes("Meet George in 60 seconds."), "disabled welcome video leaves no Home markup");
+assert.ok(visible(styleguide).includes("[Company name]") && visible(styleguide).includes("[Before number]"), "styleguide shows the unpublished case-study placeholders");
+assert.ok(visible(styleguide).includes("Welcome video") && visible(styleguide).includes("Video coming soon"), "styleguide shows the disabled welcome-video sample");
 async function* files(dir) {
   for (const entry of await readdir(dir, { withFileTypes: true })) {
     const path = new URL(entry.name + (entry.isDirectory() ? "/" : ""), dir);

@@ -8,7 +8,7 @@ The site has one goal: get owners to book a free 30-minute call, the "Missed-Job
 Simplifying the old website-offer site into a short, focused agency site, one step per request.
 
 ## Rules for every change
-- Keep it simple: four pages (/, /book, /calculator, /privacy), a 404, and one hidden page (/before-our-call: noindex, not in the nav or sitemap, linked only from the booking confirmation). Don't add pages, sections or features unless I ask.
+- Keep the public pages focused: /, /book, /calculator, /privacy and /terms, plus a 404 and the hidden /before-our-call page (noindex, not in the nav or sitemap, linked only from the booking confirmation). Case-study pages under /results/[slug] are generated only for entries marked published with permission. The optional Home welcome video stays off until configured. Don't add other pages, sections or features unless I ask.
 - /calculator ("What's slipping through the cracks?") gives an owner a rough estimate from his own answers, in the browser, with nothing sent or saved; its numbers and words live in artifacts/landed-local/src/config/calculator.ts.
 - Static output only (Replit Static Deployment): no server, no database, no API routes.
 - /styleguide is the design source of truth (noindex, not in the sitemap). Pages use only components shown there; a new component goes on /styleguide first.
@@ -52,11 +52,13 @@ Static, phone-first marketing site for Landed Local, an AI agency for home-servi
 - Design source of truth: the /styleguide page (noindex, not in the sitemap)
 - Brand assets: `artifacts/landed-local/public/brand/` (keep all 11 files with their original names)
 - Hidden page: /before-our-call (noindex, not in the sitemap or nav, linked only from the Cal.com confirmation)
+- Case-study template: /results/[slug], generated and indexed only when an entry is published with permission
+- Optional Home welcome video: disabled unless both show and videoId are set in site.ts
 
 ### Architecture decisions
 - Astro static output to `dist` only: no React app, no backend, no database.
 - Real generated HTML routes and a custom 404. No SPA catch-all rewrites.
-- Keep the redirects: /websites, /get-a-mockup, /thanks, /after-launch, /about → /; /terms → /privacy.
+- Keep the redirects: /websites, /get-a-mockup, /thanks, /after-launch, /about → /. /terms is a standalone page.
 
 ### Gotchas
 - Static hosting must serve the generated 404 page for missing routes, not rewrite them to the homepage.

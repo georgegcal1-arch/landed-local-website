@@ -15,6 +15,7 @@ import RulerDivider from "../components/RulerDivider.astro";
 import FAQ from "../components/FAQ.astro";
 import Hero from "../components/Hero.astro";
 import CTABand from "../components/CTABand.astro";
+import PreCallVideo from "../components/PreCallVideo.astro";
 import { site } from "../config/site";
 import { services } from "../config/services";
 
@@ -54,6 +55,19 @@ const values = ["A person, not a platform", "Done for you, not DIY", "Measured r
   {site.tools.show && (
     <Section bg="charcoal" class="home-tools">
       <ToolStrip size="lg" />
+    </Section>
+  )}
+
+  {site.welcomeVideo.show && site.welcomeVideo.videoId && (
+    <Section bg="paper" class="home-welcome">
+      <div class="home-welcome__cols">
+        <div>
+          <Eyebrow>WELCOME VIDEO</Eyebrow>
+          <h2 class="home-h2">{site.welcomeVideo.heading}</h2>
+          <p>{site.welcomeVideo.text}</p>
+        </div>
+        <PreCallVideo videoId={site.welcomeVideo.videoId} chapters={[]} title={site.welcomeVideo.heading} />
+      </div>
     </Section>
   )}
 
@@ -145,6 +159,11 @@ const values = ["A person, not a platform", "Done for you, not DIY", "Measured r
 
   /* Tools band */
   :global(.sec.home-tools) { padding-block: var(--tools-lg-pad); }
+
+  .home-welcome__cols { display: grid; gap: calc(var(--space) * 4); align-items: center; }
+  .home-welcome__cols > div > :last-child { margin-bottom: 0; }
+  @media (min-width: 768px) { .home-welcome__cols { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: calc(var(--space) * 6); } }
+  @media (min-width: 768px) { .home-welcome__cols :global(.precall-video) { margin: 0; } }
 
   /* Splits */
   .home-split { display: grid; gap: calc(var(--space) * 6); align-items: start; }

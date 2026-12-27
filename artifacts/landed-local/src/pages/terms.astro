@@ -1,0 +1,29 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Section from "../components/Section.astro";
+import { site } from "../config/site";
+---
+<BaseLayout title="Terms" description="Terms for using the Landed Local website, consultation, calculator and text messages.">
+  <Section bg="offwhite">
+    <article class="terms">
+      <h1>Terms</h1>
+      <p>This website is for information only. It does not promise or guarantee specific results. Any work we agree to do together will have its own agreed scope and terms.</p>
+      <p>Ohio law governs these terms. For questions, contact <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.</p>
+      <h2>Calculator</h2>
+      <p>The calculator gives a rough estimate from the numbers you enter. It isn't a quote, financial advice or a promise of results.</p>
+      <h2>Text message terms</h2>
+      <p>{site.business.legalName} sends texts about consultations to people who agree to get them: confirmations, reminders, a link to a short video, and replies to questions.</p>
+      <p>Message frequency varies. Message and data rates may apply.</p>
+      <p>To stop, reply STOP. We'll send one last text to confirm. For help, reply HELP, call or text {site.contact.phoneDisplay}, or email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.</p>
+      <p>Carriers aren't responsible for delayed or undelivered messages.</p>
+      <p>See our <a href={site.shell.privacyHref}>Privacy page</a> for how we handle your information.</p>
+    </article>
+  </Section>
+</BaseLayout>
+
+<style>
+  .terms { max-width: var(--prose-max); margin-inline: auto; }
+  .terms h1 { margin: 0 0 calc(var(--space) * 5); }
+  .terms h2 { margin: calc(var(--space) * 5) 0 calc(var(--space) * 2); }
+  .terms p { margin: 0 0 calc(var(--space) * 2); }
+</style>

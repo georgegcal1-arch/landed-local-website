@@ -3,21 +3,26 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import Section from "../components/Section.astro";
 import { site } from "../config/site";
 ---
-<BaseLayout title="Privacy & Terms" description="How Landed Local handles booking information, calls and texts, and optional analytics, plus the terms for using this information-only website.">
+<BaseLayout title="Privacy" description="How Landed Local handles booking information, calls and texts, optional analytics, and calculator use.">
   <Section bg="offwhite">
     <article class="privacy">
-      <h1>Privacy &amp; Terms</h1>
-      <h2>Privacy</h2>
+      <h1>Privacy</h1>
+      <h2 class="privacy__sr-only">Privacy details</h2>
       <h3>Booking a call</h3>
       <p>Booking is handled through Cal.com. When you book, Cal.com collects your name, company, phone number, email address and booking answers so we can arrange and prepare for your call.</p>
-      <p>Consent to calls and texts is given on the booking form. Review the consent information there before submitting your booking.</p>
+      <p>If you want text messages from us, you can say so on the booking form. It's optional.</p>
       <h3>Website analytics</h3>
       <p>If analytics is set, this site uses Cloudflare Web Analytics to understand how people use the website. Analytics is currently {site.analytics.cloudflareToken ? "on" : "off"}.</p>
       <h3>Your information</h3>
       <p>We do not sell your data. For questions about your information, contact <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.</p>
-      <h2>Terms</h2>
-      <p>This website is for information only. It does not promise or guarantee specific results. Any work we agree to do together will have its own agreed scope and terms.</p>
-      <p>Ohio law governs these terms. For questions, contact <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.</p>
+      <h3>Text messages</h3>
+      <p>If you give us your mobile number and agree to get texts, {site.business.legalName} may text you about your consultation: confirmations, reminders, the short video to watch before we talk, and replies to your questions.</p>
+      <p>Message frequency varies. Message and data rates may apply. Reply STOP to opt out at any time. Reply HELP for help, or call or text {site.contact.phoneDisplay} or email <a href={`mailto:${site.contact.email}`}>{site.contact.email}</a>.</p>
+      <p>You don't have to agree to texts to book a consultation or work with us.</p>
+      <p>No mobile information will be shared with third parties or affiliates for marketing or promotional purposes. The phone and texting services we use to send messages handle your number only for that.</p>
+      <h3>Calculator</h3>
+      <p>The calculator runs in your browser. We don't collect or save the numbers you enter.</p>
+      <p>Read our <a href={site.shell.termsHref}>Terms</a>.</p>
     </article>
   </Section>
 </BaseLayout>
@@ -28,4 +33,5 @@ import { site } from "../config/site";
   .privacy h2 { margin: calc(var(--space) * 5) 0 calc(var(--space) * 2); }
   .privacy h3 { margin: calc(var(--space) * 3) 0 var(--space); }
   .privacy p { margin: 0 0 calc(var(--space) * 2); }
+  .privacy__sr-only { position: absolute; width: var(--stroke-hair); height: var(--stroke-hair); overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 </style>

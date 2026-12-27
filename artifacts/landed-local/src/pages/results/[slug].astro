@@ -1,0 +1,114 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Section from "../../components/Section.astro";
+import Eyebrow from "../../components/Eyebrow.astro";
+import CheckList from "../../components/CheckList.astro";
+import JobTicket from "../../components/JobTicket.astro";
+import Card from "../../components/Card.astro";
+import CTABand from "../../components/CTABand.astro";
+import { caseStudies, type CaseStudy } from "../../config/caseStudies";
+
+export function getStaticPaths() {
+  const textWithBrackets = (value: unknown, path = ""): string | undefined => {
+    if (typeof value === "string") return /[\[\]]/.test(value) ? path : undefined;
+    if (Array.isArray(value)) {
+      for (const [index, item] of value.entries()) {
+        const found = textWithBrackets(item, `${path}[${index}]`);
+        if (found) return found;
+      }
+    } else if (value && typeof value === "object") {
+      for (const [key, item] of Object.entries(value)) {
+        const found = textWithBrackets(item, path ? `${path}.${key}` : key);
+        if (found) return found;
+      }
+    }
+    return undefined;
+  };
+
+  const published = caseStudies.filter((study) => study.published);
+  for (const study of published) {
+    if (!study.permission) {
+      throw new Error(`Cannot publish case study "${study.slug}": permission must be true.`);
+    }
+    const placeholderField = textWithBrackets(study);
+    if (placeholderField) {
+      throw new Error(`Cannot publish case study "${study.slug}": remove square-bracket placeholders from "${placeholderField}".`);
+    }
+  }
+  return published.map((study) => ({
+    params: { slug: study.slug },
+    props: { study },
+  }));
+}
+
+interface Props { study: CaseStudy }
+const { study } = Astro.props;
+const hasText = (value: string) => value.trim().length > 0;
+const facts = [study.company, study.trade, study.city].filter(hasText);
+const built = study.built.filter(hasText);
+const metrics = study.numbers.filter((metric) =>
+  [metric.label, metric.before, metric.after, metric.timePeriod].every(hasText),
+);
+const hasQuote = [study.quote.text, study.quote.name, study.quote.role].some(hasText);
+---
+<BaseLayout title={`${study.company} Case Study`} description={study.summary || undefined}>
+  <Section bg="offwhite">
+    <article class="case-study">
+      <header>
+        <Eyebrow>CASE STUDY</Eyebrow>
+        <h1>{study.summary || study.company}</h1>
+        {facts.length > 0 && <p class="case-study__facts">{facts.join(" · ")}</p>}
+      </header>
+
+      {hasText(study.problem) && (
+        <section class="case-study__block">
+          <Eyebrow>THE PROBLEM</Eyebrow>
+          <h2>The problem</h2>
+          <p>{study.problem}</p>
+        </section>
+      )}
+
+      {built.length > 0 && (
+        <section class="case-study__block">
+          <Eyebrow>WHAT WE BUILT</Eyebrow>
+          <h2>What we built</h2>
+          <CheckList items={built} />
+        </section>
+      )}
+
+      {metrics.length > 0 && (
+        <JobTicket
+          title="Before and after"
+          titleAs="h2"
+          items={metrics.map((metric) => ({
+            label: `${metric.label} · ${metric.timePeriod}`,
+            value: `${metric.before} → ${metric.after}`,
+          }))}
+        />
+      )}
+
+      {hasQuote && (
+        <Card as="article" class="case-study__quote">
+          <blockquote>
+            {hasText(study.quote.text) && <p>“{study.quote.text}”</p>}
+            {(hasText(study.quote.name) || hasText(study.quote.role)) && (
+              <cite>{[study.quote.name, study.quote.role].filter(hasText).join(", ")}</cite>
+            )}
+          </blockquote>
+        </Card>
+      )}
+    </article>
+  </Section>
+  <CTABand layout="ticket" />
+</BaseLayout>
+
+<style>
+  .case-study { display: grid; gap: calc(var(--space) * 6); max-width: var(--prose-max); margin-inline: auto; }
+  .case-study h1 { margin: calc(var(--space) * 2) 0 0; }
+  .case-study h2 { margin: calc(var(--space) * 2) 0; }
+  .case-study__facts { margin: calc(var(--space) * 2) 0 0; color: var(--color-steel); font-weight: var(--weight-semibold); }
+  .case-study__block > :last-child { margin-bottom: 0; }
+  .case-study__quote blockquote { margin: 0; }
+  .case-study__quote p { margin: 0 0 calc(var(--space) * 2); }
+  .case-study__quote cite { color: var(--color-steel); font-style: normal; }
+</style>

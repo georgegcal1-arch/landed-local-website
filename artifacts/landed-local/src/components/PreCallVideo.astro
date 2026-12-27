@@ -1,13 +1,13 @@
 ---
 import Eyebrow from "./Eyebrow.astro";
-interface Props { videoId: string; chapters: { label: string; start: string }[] }
-const { videoId, chapters } = Astro.props;
+interface Props { videoId: string; chapters: { label: string; start: string }[]; title?: string }
+const { videoId, chapters, title = "Before our call" } = Astro.props;
 const seconds = (time: string) => time.split(":").reduce((total, part) => total * 60 + Number(part), 0);
 ---
-<div class="precall-video" data-precall-video data-video-id={videoId || undefined}>
+<div class="precall-video" data-precall-video data-video-id={videoId || undefined} data-video-title={title}>
   <div class:list={["precall-video__screen", { "precall-video__screen--empty": !videoId }]} data-video-screen>
     {videoId ? (
-      <button class="precall-video__poster" type="button" aria-label="Play the video: Before our call" data-video-play>
+      <button class="precall-video__poster" type="button" aria-label={`Play the video: ${title}`} data-video-play>
         <img src={`https://i.ytimg.com/vi/${videoId}/maxresdefault.jpg`} data-video-thumbnail alt="" width="1280" height="720" fetchpriority="high" />
         <span class="precall-video__play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 5v14l11-7z" /></svg></span>
       </button>
