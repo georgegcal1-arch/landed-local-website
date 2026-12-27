@@ -3,7 +3,8 @@
 interface Props { value: string; title: string; text: string; checked?: boolean; demoFocus?: boolean }
 const { value, title, text, checked = false, demoFocus = false } = Astro.props;
 ---
-<label class:list={["problem", { "problem--focus": demoFocus }]}>
+<div class:list={["problem", { "problem--focus": demoFocus }]}>
+<label class="problem__head">
   <input class="problem__input" type="checkbox" value={value} checked={checked} autocomplete="off" data-problem />
   <svg class="problem__mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
     <rect x="4" y="4" width="16" height="16" />
@@ -14,15 +15,21 @@ const { value, title, text, checked = false, demoFocus = false } = Astro.props;
     <span class="problem__text">{text}</span>
   </span>
 </label>
+<slot />
+</div>
 
 <style>
   .problem {
-    position: relative; display: grid; grid-template-columns: var(--check-size) minmax(0, 1fr); gap: calc(var(--space) * 2); align-items: start;
-    cursor: pointer; padding: calc(var(--space) * 2.5); background: var(--color-white); color: var(--color-charcoal);
+    background: var(--color-white); color: var(--color-charcoal);
     border: var(--stroke-outline) solid var(--color-rule);
     border-radius: var(--radius-sharp) var(--radius-sharp) var(--radius-sharp) var(--radius-corner);
     box-shadow: var(--shadow-card);
   }
+  .problem__head {
+    position: relative; display: grid; grid-template-columns: var(--check-size) minmax(0, 1fr); gap: calc(var(--space) * 2); align-items: start;
+    cursor: pointer; padding: calc(var(--space) * 2.5);
+  }
+  .problem :global(.qgroup) { margin-inline: calc(var(--space) * 2.5); padding-bottom: calc(var(--space) * 3); }
   .problem:has(.problem__input:checked) { border-color: var(--color-teal); }
   .problem:has(.problem__input:focus-visible), .problem--focus { outline: var(--stroke-focus) solid var(--color-teal); outline-offset: var(--focus-offset); }
   .problem__input { position: absolute; width: 1px; height: 1px; opacity: 0; }

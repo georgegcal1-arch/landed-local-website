@@ -479,11 +479,13 @@ const calcProblem = calculator.problems[0];
         <ProblemCard value="sg-on" title={calcProblem.title} text={calcProblem.text} checked />
         <span class="sg-meta">Keyboard focus</span>
         <ProblemCard value="sg-focus" title={calcProblem.title} text={calcProblem.text} demoFocus />
-        <span class="sg-meta">Question group</span>
-        <QuestionGroup title={calculator.problems[2].name}>
-          <NumberField id="sg-slow-months" {...calcQ.slowMonths} />
-          <NumberField id="sg-slow-jobs" {...calcQ.slowJobs} />
-        </QuestionGroup>
+        <span class="sg-meta">Selected, with its question group open inside</span>
+        <ProblemCard value="sg-open" title={calculator.problems[2].title} text={calculator.problems[2].text} checked>
+          <QuestionGroup>
+            <NumberField id="sg-slow-months" {...calcQ.slowMonths} />
+            <NumberField id="sg-slow-jobs" {...calcQ.slowJobs} />
+          </QuestionGroup>
+        </ProblemCard>
         <span class="sg-meta">Results card, filled in</span>
         <EstimateTicket sample={sampleEstimate} />
       </div>

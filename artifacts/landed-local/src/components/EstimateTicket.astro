@@ -33,13 +33,14 @@ const empty = byId.size === 0;
       <span>{copy.totalLabel}</span> <span class="est__total-value stat" data-est-total-value>{sample?.total}</span>
     </p>
   </div>
+  <Fragment slot="after"><slot /></Fragment>
 </JobTicket>
 
 <style>
   .est { display: grid; gap: calc(var(--space) * 2); }
   .est [hidden], .est[hidden] { display: none; }
   .est p { margin: 0; }
-  .est__biggest { font-weight: var(--weight-semibold); }
+  .est .est__biggest { font-weight: var(--weight-semibold); background: var(--color-orange-tint); border-left: var(--stroke-focus) solid var(--color-orange); padding: calc(var(--space) * 1.5) calc(var(--space) * 2); }
   .est__lines { list-style: none; margin: 0; padding: 0; display: grid; gap: calc(var(--space) * 2.5); }
   .est__lines:not(:has(li:not([hidden]))) { display: none; }
   .est__row { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: var(--space); }

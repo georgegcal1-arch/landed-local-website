@@ -14,42 +14,51 @@ const name = (id: string) => calculator.problems.find((p) => p.id === id)!.name;
 ---
 <div class="calc" data-calculator>
   <div class="calc__ask">
+    <div class="calc__job"><NumberField id="jobValue" money {...q.jobValue} /></div>
     <fieldset class="calc__picker">
       <legend><h2>{calculator.picker.heading}</h2></legend>
       <p class="calc__hint"><small>{calculator.picker.hint}</small></p>
-      {calculator.problems.map((p) => <ProblemCard value={p.id} title={p.title} text={p.text} />)}
-    </fieldset>
-
-    <QuestionGroup group="job" hidden>
-      <NumberField id="jobValue" money {...q.jobValue} />
-    </QuestionGroup>
-    <QuestionGroup group="calls" title={name("calls")} hidden>
+      <ProblemCard value="calls" title={calculator.problems[0].title} text={calculator.problems[0].text}>
+        <QuestionGroup group="calls" hidden>
       <NumberField id="callsPerWeek" {...q.callsPerWeek} />
       <ChoiceButtons name="callsOutOf" label={q.callsShare.label} outOf={calculator.missedCallOptions.outOf} selected={calculator.missedCallOptions.defaultOutOf} />
-    </QuestionGroup>
-    <QuestionGroup group="leads" title={name("leads")} hidden>
+        </QuestionGroup>
+      </ProblemCard>
+      <ProblemCard value="leads" title={calculator.problems[1].title} text={calculator.problems[1].text}>
+        <QuestionGroup group="leads" hidden>
       <NumberField id="leadsPerMonth" {...q.leadsPerMonth} />
       <ChoiceButtons name="leadsOutOf" label={q.leadsShare.label} outOf={calculator.oldLeadOptions.outOf} selected={calculator.oldLeadOptions.defaultOutOf} />
-    </QuestionGroup>
-    <QuestionGroup group="slow" title={name("slow")} hidden>
+        </QuestionGroup>
+      </ProblemCard>
+      <ProblemCard value="slow" title={calculator.problems[2].title} text={calculator.problems[2].text}>
+        <QuestionGroup group="slow" hidden>
       <NumberField id="slowMonths" {...q.slowMonths} />
       <NumberField id="slowJobs" {...q.slowJobs} />
-    </QuestionGroup>
-    <QuestionGroup group="office" title={name("office")} hidden>
+        </QuestionGroup>
+      </ProblemCard>
+      <ProblemCard value="office" title={calculator.problems[3].title} text={calculator.problems[3].text}>
+        <QuestionGroup group="office" hidden>
       <NumberField id="officeHours" {...q.officeHours} />
-    </QuestionGroup>
-    <QuestionGroup group="info" title={name("info")} hidden>
+        </QuestionGroup>
+      </ProblemCard>
+      <ProblemCard value="info" title={calculator.problems[4].title} text={calculator.problems[4].text}>
+        <QuestionGroup group="info" hidden>
       <p class="calc__info">{q.infoNote}</p>
-    </QuestionGroup>
+        </QuestionGroup>
+      </ProblemCard>
+    </fieldset>
   </div>
 
   <div class="calc__side">
-    <EstimateTicket />
-    <p class="calc__note"><small>{calculator.results.note}</small></p>
+    <EstimateTicket>
+      <div class="calc__cta" data-next-book hidden>
+        <Button href={site.booking.bookPath}>{site.booking.buttonLabel}</Button>
+        <p class="calc__reassure"><small>{calculator.next.reassurance}</small></p>
+      </div>
+    </EstimateTicket>
+    <p class="calc__note" data-note hidden><small>{calculator.results.note}</small></p>
     <div class="calc__next" data-next hidden>
-      <Button href={site.booking.bookPath} fullWidthMobile>{site.booking.buttonLabel}</Button>
-      <p class="calc__reassure"><small>{calculator.next.reassurance}</small></p>
-      <Button variant="secondary" fullWidthMobile data-copy aria-live="polite">{calculator.next.copy}</Button>
+      <Button variant="text-link" data-copy aria-live="polite">{calculator.next.copy}</Button>
       <CopyFallback id="calc-summary" hidden />
       <Button variant="text-link" data-reset>{calculator.next.startOver}</Button>
     </div>
@@ -115,7 +124,7 @@ const name = (id: string) => calculator.problems.find((p) => p.id === id)!.name;
       const has = (id: ProblemId) => a.picked.includes(id);
       root!.querySelectorAll<HTMLElement>("[data-group]").forEach((group) => {
         const id = group.dataset.group!;
-        group.hidden = id === "job" ? !(has("calls") || has("leads") || has("slow")) : !has(id as ProblemId);
+        group.hidden = !has(id as ProblemId);
       });
       for (const id of fieldIds) {
         const { error } = readNumber(fields[id].value, fieldLimits[id]);
@@ -138,6 +147,8 @@ const name = (id: string) => calculator.problems.find((p) => p.id === id)!.name;
       one("[data-est-total]").hidden = !result.total;
       one("[data-est-total-value]").textContent = result.total;
       one("[data-next]").hidden = !any;
+      one("[data-note]").hidden = !any;
+      one("[data-next-book]").hidden = !any;
 
       const box = one<HTMLTextAreaElement>("[data-summary]");
       if (!any) one("[data-blocked]").hidden = true;
@@ -196,14 +207,17 @@ const name = (id: string) => calculator.problems.find((p) => p.id === id)!.name;
   .calc [hidden] { display: none; }
   .sr-only { position: absolute; width: var(--stroke-hair); height: var(--stroke-hair); overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .calc__ask, .calc__side { display: grid; gap: calc(var(--space) * 3); min-width: 0; }
+  .calc__job { padding: calc(var(--space) * 2.5); background: var(--color-white); border: var(--stroke-outline) solid var(--color-rule); border-radius: var(--radius-sharp) var(--radius-sharp) var(--radius-sharp) var(--radius-corner); box-shadow: var(--shadow-card); }
+  .calc :global(input) { scroll-margin-top: calc(var(--header-h) + var(--space) * 8); }
   .calc__picker { border: 0; margin: 0; padding: 0; min-width: 0; }
   .calc__picker legend { padding: 0; }
   .calc__picker legend h2 { margin: 0; }
   .calc__hint { margin: var(--space) 0 calc(var(--space) * 2); }
   .calc__picker :global(.problem + .problem) { margin-top: calc(var(--space) * 1.5); }
   .calc__info, .calc__note, .calc__reassure { margin: 0; }
-  .calc__next { display: grid; justify-items: start; gap: calc(var(--space) * 1.5); }
-  @media (max-width: 639px) { .calc__next { justify-items: stretch; } }
+  .calc__next { display: flex; flex-wrap: wrap; gap: calc(var(--space) * 3); }
+  .calc__cta { display: grid; justify-items: center; gap: var(--space); margin-top: calc(var(--space) * 3); }
+  .calc__cta :global(.btn) { width: 100%; }
   @media (min-width: 1024px) {
     .calc { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .calc__side {

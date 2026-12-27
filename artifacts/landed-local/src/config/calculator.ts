@@ -39,11 +39,11 @@ const calculator = {
   questions: {
     jobValue: { label: "What's an average job worth?", placeholder: "e.g. 1,500" },
     callsPerWeek: { label: "About how many calls do you miss in a week?", placeholder: "e.g. 5" },
-    callsShare: { label: "If you'd answered, how many would have turned into jobs?" },
+    callsShare: { label: "If you'd answered, how many would be jobs now?" },
     leadsPerMonth: { label: "About how many leads and estimates go quiet in a month?", placeholder: "e.g. 10" },
     leadsShare: { label: "With good follow-up, how many might still say yes?" },
     slowMonths: { label: "How many slow months do you get in a year?", placeholder: "e.g. 3" },
-    slowJobs: { label: "In a slow month, how many more jobs could you take on?", placeholder: "e.g. 4" },
+    slowJobs: { label: "In a slow month, how many more jobs could you do?", placeholder: "e.g. 4" },
     officeHours: { label: "About how many hours a week goes to office work at night or on weekends?", placeholder: "e.g. 5" },
     infoNote: "No math needed for this one.",
   },

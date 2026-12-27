@@ -7,19 +7,23 @@ import calculator from "../config/calculator";
 
 const { header } = calculator;
 ---
-<BaseLayout title="What's Slipping Through the Cracks?" description="A quick calculator for local service businesses. Pick what sounds like you and get a rough number on missed calls, quiet leads, slow months and office work.">
-  <Section>
+<BaseLayout title="What's Slipping Through the Cracks?" description="A quick calculator for local service businesses. Pick what sounds like you and get a rough number on missed calls, quiet leads, slow months and office work."
+  ogImage="/og-calculator.png" ogImageAlt="What’s slipping through the cracks? A one-minute calculator from Landed Local">
+  <Section bg="charcoal" blueprint class="calc-top">
     <header class="calc-head">
       <Eyebrow>{header.eyebrow}</Eyebrow>
       <h1>{header.title}</h1>
       <p>{header.subline}</p>
       <p><small>{header.note}</small></p>
     </header>
+  </Section>
+  <Section blueprint>
     <Calculator />
   </Section>
 </BaseLayout>
 
 <style>
-  .calc-head { display: grid; justify-items: start; gap: calc(var(--space) * 2); margin-bottom: calc(var(--space) * 6); }
+  .calc-head { display: grid; justify-items: start; gap: calc(var(--space) * 2); }
+  :global(.calc-top) { --section-y: calc(var(--space) * 7); }
   .calc-head > * { margin: 0; }
 </style>

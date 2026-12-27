@@ -337,14 +337,15 @@ for await (const path of files(dist)) {
   // Redirect stubs have no shared page head; every full page uses the supplied image.
   if (meta(html, "og:image")) {
     const isPreCall = path.pathname.endsWith("/before-our-call/index.html");
-    const shareUrl = `https://www.landedlocal.com/og-${isPreCall ? "before-our-call" : "landed-local"}.png`;
+    const isCalculator = path.pathname.endsWith("/calculator/index.html");
+    const shareUrl = `https://www.landedlocal.com/og-${isPreCall ? "before-our-call" : isCalculator ? "calculator" : "landed-local"}.png`;
     assert.equal(meta(html, "og:image"), shareUrl, path.pathname);
     assert.equal(meta(html, "twitter:image"), shareUrl, path.pathname);
     assert.equal(meta(html, "og:image:type"), "image/png");
     assert.equal(meta(html, "og:image:width"), "1200");
     assert.equal(meta(html, "og:image:height"), "630");
     assert.equal(meta(html, "twitter:card"), "summary_large_image");
-    const alt = isPreCall ? "Before our call: a 5-minute video from Landed Local" : "Landed Local — Land more local jobs. Systems for local service businesses";
+    const alt = isPreCall ? "Before our call: a 5-minute video from Landed Local" : isCalculator ? "What’s slipping through the cracks? A one-minute calculator from Landed Local" : "Landed Local — Land more local jobs. Systems for local service businesses";
     assert.equal(meta(html, "og:image:alt"), alt);
     assert.equal(meta(html, "twitter:image:alt"), alt);
   }
@@ -369,7 +370,7 @@ for await (const path of files(dist)) {
   const withoutPhoneDemo = visibleText.replace(/Free estimate tomorrow at 9:00 AM or 2:30 PM\?/g, "").replaceAll("30 minutes free.", "30 minutes available.");
   assert.ok(!/\b(?:free|roofing|hvac|trusted by)\b|ohio[\s\u00a0]+state|\$0|missed-jobs review/i.test(withoutPhoneDemo), `Stale consultation or niche wording: ${path.pathname}`);
 }
-for (const image of ["og-landed-local.png", "og-before-our-call.png"]) {
+for (const image of ["og-landed-local.png", "og-before-our-call.png", "og-calculator.png"]) {
   const png = await readFile(new URL(`public/${image}`, root));
   assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a", `${image}: PNG signature`);
   assert.equal(png.readUInt32BE(16), 1200, `${image}: width`);
